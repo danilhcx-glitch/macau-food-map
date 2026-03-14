@@ -81,6 +81,7 @@
       border: 1px solid rgba(228, 229, 236, 0.8);
       box-shadow: 0 16px 34px rgba(15, 23, 42, 0.06);
       backdrop-filter: blur(14px);
+      overflow: hidden;
     }
 
     .logo-block {
@@ -131,9 +132,17 @@
     }
 
     .logo-text {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.1;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .logo-text-divider {
+      font-size: 12px;
+      color: #c4c8d1;
+      transform: translateY(-1px);
     }
 
     .campus-switch {
@@ -147,6 +156,7 @@
       font-size: 12px;
       cursor: pointer;
       transition: all 0.18s ease-out;
+      white-space: nowrap;
     }
 
     .campus-switch:hover {
@@ -206,7 +216,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      min-width: 320px;
+      min-width: 0;
     }
 
     .search-bar {
@@ -246,6 +256,7 @@
       background: transparent;
       font-size: 13px;
       color: #111827;
+      white-space: nowrap;
     }
 
     .search-input::placeholder {
@@ -263,6 +274,7 @@
       gap: 6px;
       font-size: 11px;
       color: var(--text-muted);
+      white-space: nowrap;
     }
 
     .search-tag-pill {
@@ -275,7 +287,27 @@
     .navbar-right {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      margin-left: auto;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(228, 229, 236, 0.85);
+      padding: 6px;
+      border-radius: 999px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+      white-space: nowrap;
+    }
+
+    .navbar-right .btn-ghost,
+    .navbar-right .btn-primary {
+      height: 32px;
+      padding: 6px 14px;
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    .navbar-right .btn-primary {
+      padding-inline: 16px;
+      box-shadow: 0 10px 22px rgba(255, 122, 26, 0.45);
     }
 
     .navbar-toggles {
@@ -317,6 +349,7 @@
       cursor: pointer;
       box-shadow: 0 12px 28px rgba(255, 122, 26, 0.55);
       transition: all 0.18s ease-out;
+      white-space: nowrap;
     }
 
     .btn-primary:hover {
@@ -462,11 +495,12 @@
       font-size: 22px;
       font-weight: 800;
       letter-spacing: 0.01em;
-      line-height: 1.15;
+      line-height: 1.2;
       position: relative;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
+      white-space: nowrap;
     }
 
     .hero-desc {
@@ -1950,13 +1984,22 @@
         flex-wrap: wrap;
         gap: 10px;
       }
-      .navbar-toggles {
+      .logo-block {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .navbar-right {
         order: 2;
+        width: 100%;
+        justify-content: space-between;
+      }
+      .navbar-toggles {
+        order: 3;
         width: 100%;
         justify-content: flex-start;
       }
       .navbar-center {
-        order: 3;
+        order: 4;
         width: 100%;
       }
       .search-bar {
@@ -2781,12 +2824,13 @@
           <div class="logo-mark"></div>
           <div class="logo-text">
             <span class="logo-text-title">UniFood 澳门</span>
+            <span class="logo-text-divider">/</span>
             <span class="logo-text-sub">大学城 · 吃什么就上这</span>
           </div>
           <button class="campus-switch" id="campusSwitch">
             <span class="campus-dot"></span>
             <span class="campus-label">大学城</span>
-            <span class="campus-sub">7 所高校</span>
+            <span class="campus-sub">/ 7 所高校</span>
           </button>
           <button class="location-widget" id="locationWidget">
             <span class="location-dot"></span>
@@ -2813,7 +2857,7 @@
             <div class="search-icon"></div>
             <input
               class="search-input"
-              placeholder="搜店名 / 口味 / 价格 / 菜品，如 “奶茶” / “50 以内”"
+              placeholder="搜索"
             />
             <div class="search-tags">
               <span class="search-tag-pill">学生优惠</span>
@@ -2897,7 +2941,7 @@
             <div class="hero-left">
               <div class="hero-kicker">世纪难题终结者 · 3 秒决策</div>
               <div class="hero-title">
-                <span class="hero-shake-title"><span class="shake-icon">🎯</span><span class="hero-title-em">摇一摇，3 秒决定今天吃啥</span></span><br/>澳门大学城美食地图
+                <span class="hero-shake-title"><span class="shake-icon">🎯</span><span class="hero-title-em">摇一摇，3 秒决定今天吃啥</span></span> 澳门大学城美食地图
               </div>
               <div class="hero-desc">
                 解决决策疲劳：先摇一摇秒定，再用「聚餐投票」把纠结交给群聊，最后进店看「菜品红黑榜」。
