@@ -1,0 +1,4603 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>澳门大学城美食地图｜吃什么？就上 UniFood</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --primary: #c56a1c;
+      --primary-soft: rgba(197, 106, 28, 0.10);
+      --primary-hover: #d1792a;
+      --bg: #f4f5f7;
+      --bg-card: #ffffff;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+      --border-soft: #e6e7ec;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-full: 999px;
+      --shadow-soft: 0 16px 34px rgba(15, 23, 42, 0.07);
+      --shadow-soft-small: 0 8px 20px rgba(15, 23, 42, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui,
+        "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #ffffff;
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 整体容器，支持纵向滚动的多页长页面 */
+    .app-shell {
+      min-height: 100vh;
+      background: radial-gradient(
+          circle at top left,
+          rgba(176, 186, 198, 0.18),
+          transparent 55%
+        ),
+        radial-gradient(
+          circle at bottom right,
+          rgba(210, 202, 188, 0.18),
+          transparent 60%
+        ),
+        var(--bg);
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      padding: 20px 16px 32px;
+      overflow-x: hidden;
+    }
+
+    .app-frame {
+      width: 100%;
+      max-width: 1280px;
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 26px;
+      box-shadow: 0 26px 60px rgba(15, 23, 42, 0.14);
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      overflow: visible;
+      backdrop-filter: blur(12px);
+    }
+
+    /* 顶部导航栏 */
+    .navbar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(228, 229, 236, 0.8);
+      box-shadow: 0 16px 34px rgba(15, 23, 42, 0.06);
+      backdrop-filter: blur(14px);
+    }
+
+    .logo-block {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px 8px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid rgba(228, 229, 236, 0.8);
+      box-shadow: var(--shadow-soft-small);
+    }
+
+    .logo-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 13px;
+      background: conic-gradient(
+        from 180deg,
+        #ff7a1a 0%,
+        #ffb347 35%,
+        #ff7a1a 70%,
+        #ffb347 100%
+      );
+      position: relative;
+      overflow: hidden;
+    }
+
+    .logo-mark::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 10px;
+      background: radial-gradient(circle at 30% 20%, #fff7, transparent 60%),
+        radial-gradient(circle at 70% 80%, #ffebd5, transparent 60%);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.12);
+    }
+
+    .logo-text-title {
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 0.02em;
+    }
+
+    .logo-text-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .logo-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .campus-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: rgba(247, 247, 249, 0.85);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.18s ease-out;
+    }
+
+    .campus-switch:hover {
+      background: #ffffff;
+      box-shadow: var(--shadow-soft-small);
+      transform: translateY(-1px);
+    }
+
+    .location-widget {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px dashed rgba(255, 122, 26, 0.35);
+      background: rgba(255, 255, 255, 0.9);
+      font-size: 11px;
+      color: #4b5563;
+      cursor: pointer;
+      transition: all 0.18s ease-out;
+      margin-left: 4px;
+    }
+
+    .location-widget:hover {
+      border-color: rgba(255, 122, 26, 0.7);
+      color: var(--primary);
+      box-shadow: var(--shadow-soft-small);
+      transform: translateY(-1px);
+    }
+
+    .location-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #ff7a1a;
+      box-shadow: 0 0 0 4px rgba(255, 122, 26, 0.18);
+    }
+
+    .campus-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #43c463;
+      box-shadow: 0 0 0 4px rgba(67, 196, 99, 0.25);
+    }
+
+    .campus-label {
+      font-weight: 500;
+    }
+
+    .campus-sub {
+      color: var(--text-muted);
+    }
+
+    .navbar-center {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 320px;
+    }
+
+    .search-bar {
+      width: 100%;
+      max-width: 560px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(247, 247, 249, 0.96);
+      border: 1px solid rgba(228, 229, 236, 0.9);
+      box-shadow: 0 14px 28px rgba(15, 23, 42, 0.05);
+    }
+
+    .search-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--primary), #ffb347);
+      position: relative;
+    }
+
+    .search-icon::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+    }
+
+    .search-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 13px;
+      color: #111827;
+    }
+
+    .search-input::placeholder {
+      color: #9ca3af;
+    }
+
+    .search-bar:focus-within {
+      background: #ffffff;
+      border-color: rgba(255, 122, 26, 0.45);
+      box-shadow: 0 16px 30px rgba(255, 122, 26, 0.18);
+    }
+
+    .search-tags {
+      display: flex;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .search-tag-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 122, 26, 0.08);
+      color: var(--primary);
+    }
+
+    .navbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .navbar-toggles {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(228, 229, 236, 0.75);
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.05);
+    }
+
+    .btn-ghost {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.9);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.18s ease-out;
+    }
+
+    .btn-ghost:hover {
+      border-color: rgba(255, 122, 26, 0.55);
+      color: var(--primary);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.06);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      padding: 7px 18px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #ff7a1a, #ffb347);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(255, 122, 26, 0.55);
+      transition: all 0.18s ease-out;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #ff8f3d, #ffc36a);
+      transform: translateY(-1px);
+      box-shadow: 0 16px 34px rgba(255, 122, 26, 0.65);
+    }
+
+    .toggle-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 6px;
+      border-radius: 999px;
+      background: rgba(247, 247, 249, 0.92);
+      border: 1px solid rgba(228, 229, 236, 0.85);
+      font-size: 10px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+    }
+
+    .toggle-pill {
+      padding: 4px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s ease-out;
+      color: #4b5563;
+      background: #ffffff;
+      border: 1px solid rgba(228, 229, 236, 0.9);
+      user-select: none;
+    }
+
+    .toggle-pill.active {
+      background: linear-gradient(135deg, #ff7a1a, #ffb347);
+      color: #ffffff;
+      border-color: rgba(255, 122, 26, 0.6);
+      box-shadow: 0 10px 24px rgba(255, 122, 26, 0.35);
+    }
+
+    .payment-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .payment-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f4f5fb;
+      border: 1px solid rgba(228, 229, 236, 0.9);
+      font-size: 9px;
+      color: #4b5563;
+    }
+
+    .stepper {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .step {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 122, 26, 0.1);
+      color: var(--primary);
+      font-size: 9px;
+      border: 1px solid rgba(255, 122, 26, 0.3);
+    }
+
+    /* 主体区域：上半金刚区，下半地图 + Feed */
+    .main {
+      flex: 1;
+      display: grid;
+      grid-template-rows: auto auto;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    /* Immersive Hero（大图背景 + 悬浮卡片） */
+    .hero {
+      position: relative;
+      border-radius: 32px;
+      overflow: hidden;
+      border: 1px solid rgba(228, 229, 236, 0.9);
+      background: #ffffff;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.06);
+      min-height: 340px;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(255, 122, 26, 0.14), transparent 48%),
+        radial-gradient(circle at 78% 22%, rgba(59, 130, 246, 0.12), transparent 46%),
+        radial-gradient(circle at 70% 78%, rgba(34, 197, 94, 0.10), transparent 52%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.86));
+      pointer-events: none;
+    }
+
+    .hero-map {
+      position: absolute;
+      inset: -40px -40px -40px -40px;
+      opacity: 0.55;
+      filter: saturate(0.9) contrast(0.98);
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 14px;
+      padding: 16px 16px 14px;
+      align-items: end;
+    }
+
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 122, 26, 0.10);
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 122, 26, 0.25);
+      backdrop-filter: blur(10px);
+    }
+
+    .hero-title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      line-height: 1.15;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hero-desc {
+      font-size: 12px;
+      color: #4b5563;
+      max-width: 560px;
+      line-height: 1.55;
+    }
+
+    .hero-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .hero-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(228, 229, 236, 0.9);
+      color: #374151;
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.05);
+      backdrop-filter: blur(10px);
+      cursor: pointer;
+      transition: transform 0.16s ease-out, box-shadow 0.16s ease-out;
+    }
+
+    .hero-pill:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.10);
+    }
+
+    .hero-pill.primary {
+      padding: 8px 16px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #111827;
+      border: 1px solid rgba(255, 122, 26, 0.65);
+      background: linear-gradient(135deg, #ffb347, #ff7a1a);
+      box-shadow: 0 14px 36px rgba(255, 122, 26, 0.45);
+      position: relative;
+      isolation: isolate;
+    }
+
+    .hero-shake-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+      padding: 2px 6px 2px 0;
+    }
+
+    .hero-shake-title::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: -6px;
+      bottom: -3px;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(255, 122, 26, 0.12), rgba(255, 122, 26, 0.55), rgba(255, 122, 26, 0.12));
+      opacity: 0.6;
+      filter: blur(2px);
+      animation: textGlow 2.6s ease-in-out infinite;
+    }
+
+    .hero-shake-title .shake-icon {
+      font-size: 20px;
+      filter: drop-shadow(0 6px 10px rgba(255, 122, 26, 0.35));
+    }
+
+    .hero-title .hero-title-em {
+      background: linear-gradient(135deg, #ff7a1a, #ffb347);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 8px 18px rgba(255, 122, 26, 0.35);
+      animation: titlePulse 2.4s ease-in-out infinite;
+    }
+
+    .hero-pill.primary .btn-shine {
+      position: absolute;
+      inset: -2px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.65), transparent 55%);
+      opacity: 0.8;
+      z-index: -1;
+      animation: btnSpark 2.8s ease-in-out infinite;
+    }
+
+    .hero-pill.primary .btn-ripple {
+      position: absolute;
+      inset: -10px;
+      border-radius: 999px;
+      border: 1px dashed rgba(255, 255, 255, 0.7);
+      opacity: 0;
+      z-index: -2;
+      animation: btnRipple 2.8s ease-in-out infinite;
+    }
+
+    #blindBoxBtn {
+      animation: blindGlow 2.8s ease-in-out infinite;
+    }
+
+    #blindBoxBtn::after {
+      content: "";
+      position: absolute;
+      inset: -8px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.65), transparent 60%);
+      opacity: 0.55;
+      filter: blur(10px);
+      z-index: -1;
+      animation: blindPulse 2.8s ease-in-out infinite;
+    }
+
+    .blind-emoji {
+      display: inline-block;
+      animation: blindWobble 2.2s ease-in-out infinite;
+      transform-origin: 60% 60%;
+    }
+
+    .hero-pill.primary::after {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.55), transparent 55%);
+      opacity: 0.8;
+      z-index: -1;
+    }
+
+    .hero-pill.primary:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 18px 42px rgba(255, 122, 26, 0.55);
+    }
+
+    /* Glassmorphism 浮层卡片 */
+    .glass-stack {
+      display: grid;
+      gap: 10px;
+      align-content: end;
+    }
+
+    .glass-card {
+      border-radius: 24px;
+      padding: 12px 12px 10px;
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
+      backdrop-filter: blur(16px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .glass-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 20% 20%, rgba(255, 122, 26, 0.18), transparent 55%),
+        radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.12), transparent 58%);
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .glass-card-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .glass-title {
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+
+    .glass-sub {
+      font-size: 11px;
+      color: #4b5563;
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+
+    /* Neo‑Brutalism（柔和版）按钮 */
+    .neo-btn {
+      border: 2px solid #111827;
+      border-radius: 18px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #ffffff;
+      cursor: pointer;
+      box-shadow: 4px 5px 0 rgba(17, 24, 39, 0.85);
+      transition: transform 0.14s ease-out, box-shadow 0.14s ease-out;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      user-select: none;
+    }
+
+    .neo-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 5px 6px 0 rgba(17, 24, 39, 0.85);
+    }
+
+    .neo-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 2px 0 rgba(17, 24, 39, 0.85);
+    }
+
+    .neo-orange {
+      background: #ff7a1a;
+      color: #111827;
+    }
+
+    .neo-yellow {
+      background: #ffd166;
+      color: #111827;
+    }
+
+    .neo-mint {
+      background: #bff1d6;
+      color: #111827;
+    }
+
+    .neo-white {
+      background: #ffffff;
+      color: #111827;
+    }
+
+    /* 首页内容流（非对称 Masonry） */
+    .immersive-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      gap: 12px;
+      align-items: start;
+      margin-top: 10px;
+    }
+
+    .feed-wrapper {
+      background: rgba(255, 255, 255, 0.98);
+      border-radius: 32px;
+      padding: 12px 12px 10px;
+      box-shadow: var(--shadow-soft-small);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid rgba(228, 229, 236, 0.9);
+    }
+
+    .home-feed-wrapper {
+      max-height: 420px;
+    }
+
+    .home-feed-wrapper .feed-masonry {
+      max-height: 340px;
+      overflow-y: auto;
+      padding-right: 2px;
+      scrollbar-width: thin;
+    }
+
+    .home-feed-wrapper .feed-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .feed-masonry {
+      column-count: initial;
+      column-gap: initial;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+      padding-right: 0;
+    }
+
+    .feed-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      align-items: start;
+    }
+
+    .feed-card {
+      break-inside: initial;
+      margin-bottom: 0;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.10);
+      border: 1px solid rgba(228, 229, 236, 0.9);
+    }
+
+    .feed-card.size-lg,
+    .feed-card.size-md,
+    .feed-card.size-sm {
+      grid-column: span 1;
+    }
+
+    .feed-image {
+      padding-top: 70%;
+    }
+
+    .student-approved {
+      position: absolute;
+      right: 8px;
+      top: 8px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(255, 209, 102, 0.95);
+      color: #111827;
+      font-size: 10px;
+      font-weight: 900;
+      border: 1px solid rgba(17, 24, 39, 0.25);
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.16);
+      backdrop-filter: blur(8px);
+    }
+
+    .student-approved.hot {
+      background: linear-gradient(135deg, #ffb347, #ff7a1a);
+      color: #111827;
+      box-shadow: 0 12px 26px rgba(255, 122, 26, 0.35);
+    }
+
+    /* 右侧悬浮辅助卡片 */
+    .side-stack {
+      display: grid;
+      gap: 10px;
+    }
+
+    .side-card {
+      border-radius: 32px;
+      padding: 12px 12px 10px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(228, 229, 236, 0.9);
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.06);
+    }
+
+    .side-card-title {
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .side-card-sub {
+      font-size: 11px;
+      color: #4b5563;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    .side-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .quick-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .quick-tag {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(228, 229, 236, 0.9);
+      background: #f9fafb;
+      font-size: 10px;
+      color: #4b5563;
+      cursor: pointer;
+      transition: all 0.16s ease-out;
+    }
+
+    .quick-tag:hover {
+      border-color: rgba(255, 122, 26, 0.6);
+      color: var(--primary);
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.06);
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 1024px) {
+      .hero-content {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .immersive-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .feed-card.size-lg,
+      .feed-card.size-md,
+      .feed-card.size-sm {
+        grid-column: span 12;
+      }
+    }
+
+    .categories-card {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px 10px;
+      box-shadow: var(--shadow-soft-small);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .section-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .section-chip {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 10px;
+      font-weight: 500;
+    }
+
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .category-item {
+      background: linear-gradient(145deg, #ffffff, #f4f5fb);
+      border-radius: 18px;
+      padding: 8px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      min-height: 64px;
+      border: 1px solid rgba(228, 229, 236, 0.8);
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.05);
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.18s ease-out;
+      grid-column: span 2;
+    }
+
+    .category-item.hero {
+      grid-column: span 4;
+      min-height: 108px;
+      padding: 10px 12px;
+      border: 1px solid rgba(255, 122, 26, 0.35);
+      box-shadow: 0 16px 36px rgba(255, 122, 26, 0.18);
+      background: linear-gradient(135deg, rgba(255, 122, 26, 0.12), #ffffff 60%);
+    }
+
+    .category-item.hero .category-name {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .category-item.hero .category-meta {
+      font-size: 11px;
+    }
+
+    .category-item.more {
+      background: rgba(17, 24, 39, 0.92);
+      color: #ffffff;
+    }
+
+    .category-item.more .category-name,
+    .category-item.more .category-meta,
+    .category-item.more .category-tag,
+    .category-item.more .category-badge {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .category-item.more::before {
+      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.25), transparent 60%);
+    }
+
+    .category-item::before {
+      content: "";
+      position: absolute;
+      width: 45px;
+      height: 45px;
+      border-radius: 18px;
+      right: -14px;
+      top: -14px;
+      background: radial-gradient(circle at 30% 30%, #ffe5c5, transparent 55%),
+        radial-gradient(circle at 70% 80%, #ffb78b, transparent 60%);
+      opacity: 0.75;
+    }
+
+    .category-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 30px rgba(15, 23, 42, 0.1);
+      border-color: rgba(255, 122, 26, 0.7);
+    }
+
+    .category-badge {
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid rgba(255, 195, 154, 0.7);
+      font-size: 11px;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .category-name {
+      z-index: 1;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .category-meta {
+      z-index: 1;
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .category-tag {
+      z-index: 1;
+      margin-top: 4px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 9px;
+      color: var(--primary);
+      background: rgba(255, 122, 26, 0.08);
+    }
+
+    /* 盲盒 + 聚餐投票卡片 */
+    .cta-card {
+      background: radial-gradient(circle at 0% 0%, #ffe2c8, transparent 60%),
+        radial-gradient(circle at 100% 100%, #ffd5a2, transparent 65%),
+        #151820;
+      border-radius: var(--radius-lg);
+      padding: 16px 16px 12px;
+      color: #ffffff;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-card::before {
+      content: "";
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.15), transparent);
+      right: -60px;
+      top: -40px;
+      opacity: 0.7;
+    }
+
+    .cta-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .cta-sub {
+      font-size: 12px;
+      opacity: 0.78;
+      margin-top: 4px;
+      max-width: 260px;
+    }
+
+    .cta-main {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(12, 15, 27, 0.7);
+      font-size: 10px;
+      backdrop-filter: blur(12px);
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #ffdd99;
+    }
+
+    .pill-hot {
+      background: rgba(255, 122, 26, 0.18);
+      color: #ffd6b1;
+    }
+
+    .pill-hot .pill-dot {
+      background: #ffb347;
+    }
+
+    .cta-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    .btn-floating {
+      position: relative;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: none;
+      background: radial-gradient(circle at 0% 0%, #fff8ed, #ffd0a0);
+      color: #4d2600;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
+      transform: translateY(0) scale(1);
+      transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow: hidden;
+    }
+
+    .btn-floating::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        120deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.85) 35%,
+        transparent 70%
+      );
+      transform: translateX(-100%);
+      animation: shimmer 2.6s infinite;
+    }
+
+    .btn-floating:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
+    }
+
+    .btn-outline-light {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(0, 0, 0, 0.2);
+      color: #ffffff;
+      font-size: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(12px);
+    }
+
+    .btn-outline-light span.tag {
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      font-size: 9px;
+    }
+
+    @keyframes shimmer {
+      0% {
+        transform: translateX(-120%);
+      }
+      55% {
+        transform: translateX(120%);
+      }
+      100% {
+        transform: translateX(120%);
+      }
+    }
+
+    @keyframes blindGlow {
+      0%, 100% {
+        transform: translateY(0) scale(1);
+        box-shadow: 0 14px 36px rgba(255, 122, 26, 0.45);
+      }
+      50% {
+        transform: translateY(-2px) scale(1.03);
+        box-shadow: 0 20px 48px rgba(255, 122, 26, 0.65);
+      }
+    }
+
+    @keyframes blindPulse {
+      0%, 100% {
+        opacity: 0.45;
+        transform: scale(0.98);
+      }
+      50% {
+        opacity: 0.85;
+        transform: scale(1.04);
+      }
+    }
+
+    @keyframes blindWobble {
+      0%, 100% {
+        transform: rotate(-6deg);
+      }
+      50% {
+        transform: rotate(6deg);
+      }
+    }
+
+    @keyframes titlePulse {
+      0%, 100% {
+        letter-spacing: 0.01em;
+        filter: brightness(1);
+      }
+      50% {
+        letter-spacing: 0.04em;
+        filter: brightness(1.2);
+      }
+    }
+
+    @keyframes textGlow {
+      0%, 100% {
+        opacity: 0.25;
+        transform: translateY(0) scaleX(0.95);
+      }
+      50% {
+        opacity: 0.8;
+        transform: translateY(2px) scaleX(1.05);
+      }
+    }
+
+    @keyframes btnSpark {
+      0%, 100% {
+        opacity: 0.4;
+        transform: scale(0.98);
+      }
+      50% {
+        opacity: 0.9;
+        transform: scale(1.04);
+      }
+    }
+
+    @keyframes btnRipple {
+      0% {
+        opacity: 0;
+        transform: scale(0.8);
+      }
+      35% {
+        opacity: 0.7;
+      }
+      70% {
+        opacity: 0;
+        transform: scale(1.08);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(1.1);
+      }
+    }
+
+    /* 下半部分：地图 + Feed + 快速筛选 + 底部导航 */
+    .bottom-section {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1.4fr);
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .map-card {
+      background: rgba(255, 255, 255, 0.98);
+      border-radius: var(--radius-lg);
+      padding: 10px 12px;
+      box-shadow: var(--shadow-soft-small);
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .map-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .map-left {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .map-title {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .map-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .quick-filters {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 2px;
+      flex-wrap: wrap;
+    }
+
+    .quick-filter-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f4f5fb;
+      border: 1px solid rgba(228, 229, 236, 0.8);
+      font-size: 10px;
+      color: #4b5563;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: all 0.16s ease-out;
+    }
+
+    .quick-filter-pill.hot {
+      background: rgba(255, 122, 26, 0.08);
+      border-color: rgba(255, 122, 26, 0.6);
+      color: var(--primary);
+    }
+
+    .quick-filter-pill span.dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 122, 26, 0.9);
+    }
+
+    .map-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .map-control-btn {
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(228, 229, 236, 0.95);
+      background: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.16s ease-out;
+      font-size: 10px;
+      color: #4b5563;
+    }
+
+    .map-control-btn:hover {
+      border-color: rgba(255, 122, 26, 0.7);
+      color: var(--primary);
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.05);
+    }
+
+    .map-viewport {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(15, 23, 42, 0.45);
+      background: #0b1220;
+    }
+
+    /* 高德地图容器 */
+    #amap-container {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 覆盖在真实地图上的图例和统计条 */
+    .map-legend {
+      position: absolute;
+      right: 10px;
+      top: 10px;
+      padding: 6px 8px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #e5e7eb;
+      font-size: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      backdrop-filter: blur(10px);
+      z-index: 5;
+    }
+
+    .map-legend-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .map-legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+    }
+
+    .map-bottom-strip {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      right: 10px;
+      padding: 5px 8px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.75));
+      color: #e5e7eb;
+      font-size: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 5;
+    }
+
+    .map-bottom-strip span.highlight {
+      color: #fed7aa;
+      font-weight: 600;
+    }
+
+    .map-bottom-strip .btn-mini {
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.9);
+      font-size: 9px;
+      cursor: pointer;
+      background: rgba(15, 23, 42, 0.85);
+      color: #e5e7eb;
+    }
+
+    .ad-card {
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(255, 247, 237, 0.95), rgba(255, 255, 255, 0.98));
+      border: 1px solid rgba(255, 186, 142, 0.6);
+      box-shadow: 0 16px 32px rgba(255, 122, 26, 0.12);
+      display: grid;
+      gap: 8px;
+    }
+
+    .ad-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ad-card-title {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .ad-card-chip {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 122, 26, 0.12);
+      color: var(--primary);
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .ad-card-sub {
+      font-size: 11px;
+      color: #6b7280;
+      line-height: 1.5;
+    }
+
+    .ad-card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .ad-card-item {
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(228, 229, 236, 0.9);
+      font-size: 10px;
+      color: #4b5563;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ad-card-item strong {
+      font-size: 11px;
+      color: #111827;
+    }
+
+    @media (max-width: 900px) {
+      .map-ad-row {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .ad-card-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* 右侧内容：Feed 瀑布流 + 推荐区 + 快速筛选 + 底部导航 */
+    .content-panel {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto auto;
+      gap: 6px;
+    }
+
+    .content-header-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .content-header-row h3 {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .content-header-row span {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .feed-wrapper {
+      background: rgba(255, 255, 255, 0.98);
+      border-radius: var(--radius-lg);
+      padding: 8px 10px;
+      box-shadow: var(--shadow-soft-small);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .feed-masonry {
+      column-count: 3;
+      column-gap: 6px;
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      padding-right: 4px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.8) transparent;
+    }
+
+    .feed-masonry::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .feed-masonry::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .feed-masonry::-webkit-scrollbar-thumb {
+      background-color: rgba(148, 163, 184, 0.7);
+      border-radius: 999px;
+    }
+
+    .feed-card {
+      break-inside: avoid;
+      margin-bottom: 6px;
+      background: #ffffff;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(228, 229, 236, 0.9);
+      cursor: pointer;
+      transition: transform 0.16s ease-out, box-shadow 0.16s ease-out;
+    }
+
+    .feed-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.12);
+    }
+
+    .feed-image {
+      position: relative;
+      width: 100%;
+      padding-top: 68%;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .feed-tag {
+      position: absolute;
+      left: 6px;
+      bottom: 6px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 9px;
+      background: rgba(0, 0, 0, 0.54);
+      color: #f9fafb;
+      backdrop-filter: blur(6px);
+    }
+
+    .feed-body {
+      padding: 5px 7px 6px;
+    }
+
+    .feed-title {
+      font-size: 11px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .feed-text {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .feed-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 9px;
+      color: var(--text-muted);
+    }
+
+    .feed-meta span.highlight {
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    .feed-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge {
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(248, 250, 252, 0.95);
+      border: 1px solid rgba(228, 229, 236, 0.9);
+    }
+
+    .badge span.dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(248, 113, 113, 0.95);
+      display: inline-block;
+      margin-right: 3px;
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 3px;
+      font-size: 10px;
+    }
+
+    .filter-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .filter-tag {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #f4f5fb;
+      border: 1px solid rgba(228, 229, 236, 0.9);
+      color: #4b5563;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .filter-tag.hot {
+      border-color: rgba(255, 122, 26, 0.7);
+      background: rgba(255, 122, 26, 0.07);
+      color: var(--primary);
+    }
+
+    .filter-tag span.badge {
+      border: none;
+      background: rgba(255, 255, 255, 0.95);
+      font-size: 9px;
+      padding: 1px 5px;
+    }
+
+    .filter-cta {
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* 底部导航 */
+    .bottom-nav {
+      margin-top: 6px;
+      padding: 8px 12px 4px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(228, 229, 236, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.06);
+      font-size: 10px;
+    }
+
+    .bottom-nav-group {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .bottom-nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      color: #6b7280;
+      cursor: pointer;
+    }
+
+    .bottom-nav-item span.icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 9px;
+      background: #f3f4f6;
+    }
+
+    .bottom-nav-item.active {
+      color: var(--primary);
+    }
+
+    .bottom-nav-item.active span.icon {
+      background: linear-gradient(135deg, #ff7a1a, #ffb347);
+      box-shadow: 0 8px 18px rgba(255, 122, 26, 0.6);
+    }
+
+    .bottom-nav-cta {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 9px;
+    }
+
+    .bottom-nav-cta span.dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #ef4444;
+    }
+
+    /* 弹窗 / 盲盒结果 / 投票器 */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.4);
+      z-index: 20;
+    }
+
+    .overlay.active {
+      display: flex;
+    }
+
+    .dialog {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 16px 18px 14px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+      position: relative;
+    }
+
+    .dialog-close {
+      position: absolute;
+      right: 12px;
+      top: 10px;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: #ffffff;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dialog-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .dialog-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .dialog-content {
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .restaurant-card {
+      display: flex;
+      gap: 10px;
+      padding: 8px 9px;
+      border-radius: 16px;
+      background: #f9fafb;
+      border: 1px solid rgba(228, 229, 236, 0.9);
+    }
+
+    .restaurant-thumb {
+      width: 64px;
+      height: 64px;
+      border-radius: 14px;
+      background-size: cover;
+      background-position: center;
+      box-shadow: 0 10px 20px rgba(15, 23, 42, 0.12);
+    }
+
+    .restaurant-info-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .restaurant-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .restaurant-tags {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .restaurant-tag {
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(228, 229, 236, 0.9);
+      background: rgba(255, 255, 255, 0.9);
+      font-size: 10px;
+      color: #4b5563;
+    }
+
+    .dialog-actions {
+      margin-top: 10px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-small-ghost {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: #ffffff;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .btn-small-primary {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #ff7a1a, #ffb347);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(255, 122, 26, 0.6);
+    }
+
+    .vote-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 11px;
+    }
+
+    .vote-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .vote-row label {
+      flex: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 8px;
+      border-radius: 12px;
+      border: 1px solid rgba(228, 229, 236, 0.9);
+      background: #f9fafb;
+      cursor: pointer;
+    }
+
+    .vote-row span.badge {
+      border-radius: 999px;
+      border: none;
+      background: rgba(255, 122, 26, 0.09);
+      color: var(--primary);
+      font-size: 9px;
+      padding-inline: 6px;
+    }
+
+    .vote-footnote {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* 响应式微调（窄屏） */
+    @media (max-width: 1024px) {
+      .app-frame {
+        border-radius: 0;
+        box-shadow: none;
+        padding: 10px;
+      }
+      .top-section,
+      .bottom-section {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .feed-masonry {
+        column-count: 2;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .navbar {
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .navbar-toggles {
+        order: 2;
+        width: 100%;
+        justify-content: flex-start;
+      }
+      .navbar-center {
+        order: 3;
+        width: 100%;
+      }
+      .search-bar {
+        max-width: 100%;
+      }
+      .feed-masonry {
+        column-count: 2;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .app-shell {
+        padding: 0;
+      }
+      .app-frame {
+        padding: 10px 10px 8px;
+      }
+      .feed-masonry {
+        column-count: 1;
+      }
+    }
+
+    /* 多页结构（切换显示） */
+    .page {
+      display: none;
+      animation: pageFade 0.28s ease-out;
+    }
+
+    .page.is-active {
+      display: block;
+    }
+
+    .page-switcher {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 12px 0 14px;
+      padding: 8px 10px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(228, 229, 236, 0.8);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.05);
+      flex-wrap: wrap;
+    }
+
+    .page-switcher button {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(228, 229, 236, 0.9);
+      background: #ffffff;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.16s ease-out;
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.05);
+    }
+
+    .page-switcher button.active {
+      background: linear-gradient(135deg, #ff7a1a, #ffb347);
+      color: #ffffff;
+      border-color: rgba(255, 122, 26, 0.6);
+      box-shadow: 0 14px 30px rgba(255, 122, 26, 0.45);
+    }
+
+    .page-switcher button.btn-muted {
+      background: #f8fafc;
+      color: #94a3b8;
+      border-color: rgba(226, 232, 240, 0.9);
+      box-shadow: none;
+    }
+
+    @keyframes pageFade {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .whatsapp-logo {
+      width: 18px;
+      height: 18px;
+      border-radius: 6px;
+      background: #25d366;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 14px rgba(37, 211, 102, 0.45);
+    }
+
+    .whatsapp-logo svg {
+      width: 11px;
+      height: 11px;
+      fill: #ffffff;
+    }
+
+    .shake-icon {
+      display: inline-block;
+      animation: shakePulse 1.6s ease-in-out infinite;
+      transform-origin: 60% 60%;
+    }
+
+    @keyframes shakePulse {
+      0%, 100% {
+        transform: rotate(-6deg) translateY(0);
+      }
+      50% {
+        transform: rotate(6deg) translateY(-1px);
+      }
+    }
+
+    /* 多页长页面的分节样式 */
+    .page-section {
+      margin-top: 32px;
+      padding: 18px 18px 20px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(228, 229, 236, 0.9);
+    }
+
+    .page-section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .page-section-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .page-section-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      max-width: 420px;
+      text-align: right;
+    }
+
+    .page-section-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .page-card {
+      border-radius: 18px;
+      padding: 10px 12px;
+      background: #f9fafb;
+      border: 1px solid rgba(228, 229, 236, 0.9);
+      font-size: 12px;
+      grid-column: span 6;
+    }
+
+    .page-card.bento-lg {
+      grid-column: span 7;
+    }
+
+    .page-card.bento-md {
+      grid-column: span 6;
+    }
+
+    .page-card.bento-sm {
+      grid-column: span 5;
+    }
+
+    .page-card.bento-tall {
+      min-height: 210px;
+    }
+
+    .page-card-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .page-card-badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .page-mini-badge {
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(255, 122, 26, 0.08);
+      color: var(--primary);
+      font-size: 10px;
+    }
+
+    .page-list {
+      margin-top: 6px;
+      font-size: 11px;
+      color: #4b5563;
+      padding-left: 14px;
+    }
+
+    .page-list li {
+      margin-bottom: 3px;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid rgba(228, 229, 236, 0.9);
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.06);
+    }
+
+    .filter-sticky {
+      position: sticky;
+      top: 10px;
+      z-index: 4;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 220px;
+      gap: 10px;
+      align-items: start;
+      background: rgba(247, 247, 249, 0.92);
+      padding: 8px;
+      border-radius: 18px;
+      border: 1px solid rgba(228, 229, 236, 0.9);
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    .sort-hint {
+      border-radius: 16px;
+      background: #ffffff;
+      border: 1px solid rgba(228, 229, 236, 0.9);
+      padding: 10px;
+      display: grid;
+      gap: 6px;
+      font-size: 10px;
+      color: #4b5563;
+    }
+
+    .sort-hint strong {
+      font-size: 12px;
+      color: #111827;
+    }
+
+    .sort-hint .hint-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 6px;
+      border-radius: 10px;
+      background: #f9fafb;
+      border: 1px solid rgba(228, 229, 236, 0.9);
+    }
+
+    .filter-pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #f4f5fb;
+      border: 1px solid rgba(228, 229, 236, 0.9);
+      font-size: 11px;
+      color: #4b5563;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.16s ease-out;
+    }
+
+    .filter-pill.active {
+      background: rgba(255, 122, 26, 0.1);
+      color: var(--primary);
+      border-color: rgba(255, 122, 26, 0.6);
+      box-shadow: 0 10px 22px rgba(255, 122, 26, 0.18);
+    }
+
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .scenario-card {
+      border-radius: 16px;
+      padding: 12px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), #f8fafc);
+      border: 1px solid rgba(228, 229, 236, 0.9);
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.06);
+      display: grid;
+      gap: 6px;
+      min-height: 120px;
+      transition: transform 0.16s ease-out, box-shadow 0.16s ease-out;
+    }
+
+    .scenario-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 32px rgba(15, 23, 42, 0.12);
+    }
+
+    .scenario-title {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .scenario-meta {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .scenario-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .scenario-tag {
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(255, 122, 26, 0.1);
+      color: var(--primary);
+      font-size: 9px;
+    }
+
+    .merchant-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .merchant-card {
+      display: grid;
+      grid-template-columns: 120px 1fr auto;
+      gap: 12px;
+      padding: 10px;
+      border-radius: 16px;
+      background: #ffffff;
+      border: 1px solid rgba(228, 229, 236, 0.9);
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.06);
+      align-items: center;
+      transition: transform 0.16s ease-out, box-shadow 0.16s ease-out;
+    }
+
+    .merchant-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 32px rgba(15, 23, 42, 0.12);
+    }
+
+    .merchant-thumb {
+      width: 120px;
+      height: 88px;
+      border-radius: 14px;
+      background-size: cover;
+      background-position: center;
+      box-shadow: 0 10px 20px rgba(15, 23, 42, 0.12);
+    }
+
+    .merchant-title {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .merchant-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .merchant-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .merchant-tag {
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #f4f5fb;
+      font-size: 9px;
+      color: #4b5563;
+    }
+
+    .merchant-cta {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: flex-end;
+    }
+
+    .merchant-cta button {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: none;
+      font-size: 10px;
+      cursor: pointer;
+    }
+
+    .merchant-cta .btn-main {
+      background: linear-gradient(135deg, #ff7a1a, #ffb347);
+      color: #ffffff;
+      box-shadow: 0 10px 24px rgba(255, 122, 26, 0.45);
+    }
+
+    .merchant-cta .btn-ghost {
+      border: 1px solid rgba(228, 229, 236, 0.9);
+      background: #ffffff;
+      color: #4b5563;
+    }
+
+    .detail-hero {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 14px;
+    }
+
+    .detail-cover {
+      border-radius: 18px;
+      min-height: 220px;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.14);
+    }
+
+    .detail-cover::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.15), rgba(0,0,0,0.45));
+    }
+
+    .detail-cover .detail-badge {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      z-index: 1;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(255, 209, 102, 0.95);
+      font-size: 10px;
+      font-weight: 800;
+      border: 1px solid rgba(17, 24, 39, 0.25);
+    }
+
+    .detail-panel {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 12px;
+      border: 1px solid rgba(228, 229, 236, 0.9);
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.06);
+      display: grid;
+      gap: 8px;
+    }
+
+    .detail-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .detail-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .detail-row .chip {
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #f4f5fb;
+      border: 1px solid rgba(228, 229, 236, 0.9);
+    }
+
+    .review-tabs {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .review-tab {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #f4f5fb;
+      border: 1px solid rgba(228, 229, 236, 0.9);
+      font-size: 10px;
+    }
+
+    .review-tab.active {
+      background: rgba(34, 197, 94, 0.12);
+      color: #16a34a;
+      border-color: rgba(34, 197, 94, 0.4);
+      font-weight: 600;
+    }
+
+    .review-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .dish-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .dish-card {
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(228, 229, 236, 0.9);
+      background: #ffffff;
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.06);
+    }
+
+    .dish-thumb {
+      height: 80px;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .dish-body {
+      padding: 6px;
+      font-size: 10px;
+      color: #4b5563;
+    }
+
+    .masonry-reviews {
+      column-count: 2;
+      column-gap: 8px;
+    }
+
+    .review-card {
+      break-inside: avoid;
+      margin-bottom: 8px;
+      padding: 8px;
+      border-radius: 12px;
+      background: #f9fafb;
+      border: 1px solid rgba(228, 229, 236, 0.9);
+      font-size: 10px;
+      color: #4b5563;
+    }
+
+    .review-item {
+      padding: 8px;
+      border-radius: 12px;
+      background: #f9fafb;
+      border: 1px solid rgba(228, 229, 236, 0.9);
+      font-size: 10px;
+      color: #4b5563;
+    }
+
+    .sticky-cta {
+      position: sticky;
+      bottom: 8px;
+      display: flex;
+      gap: 8px;
+      padding: 8px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(228, 229, 236, 0.9);
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.08);
+    }
+
+    .sticky-cta .cta-main {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #ff7a1a, #ffb347);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .sticky-cta .cta-sub {
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(228, 229, 236, 0.9);
+      background: #ffffff;
+      font-size: 11px;
+    }
+
+    .vote-builder {
+      display: grid;
+      gap: 10px;
+    }
+
+    .vote-card {
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: #ffffff;
+      border: 1px solid rgba(228, 229, 236, 0.9);
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.06);
+      display: grid;
+      gap: 6px;
+    }
+
+    .vote-row-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px;
+      border-radius: 12px;
+      background: #f9fafb;
+      border: 1px solid rgba(228, 229, 236, 0.9);
+      font-size: 10px;
+    }
+
+    .trend-card {
+      padding: 10px;
+      border-radius: 16px;
+      background: #ffffff;
+      border: 1px solid rgba(228, 229, 236, 0.9);
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.06);
+      display: grid;
+      gap: 6px;
+    }
+
+    .trend-row {
+      display: grid;
+      gap: 4px;
+    }
+
+    .trend-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: #4b5563;
+    }
+
+    .trend-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      overflow: hidden;
+      border: 1px solid rgba(228, 229, 236, 0.9);
+    }
+
+    .trend-bar span {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff7a1a, #ffb347);
+      width: 0%;
+      transition: width 0.4s ease-out;
+    }
+
+    .share-card {
+      padding: 12px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(37, 211, 102, 0.12), rgba(255, 255, 255, 0.9));
+      border: 1px solid rgba(37, 211, 102, 0.35);
+      display: grid;
+      gap: 6px;
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.06);
+    }
+
+    .feed-stream {
+      display: grid;
+      gap: 10px;
+    }
+
+    .feed-stream-card {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 12px;
+      padding: 10px;
+      border-radius: 16px;
+      background: #ffffff;
+      border: 1px solid rgba(228, 229, 236, 0.9);
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.06);
+    }
+
+    .feed-stream-thumb {
+      height: 96px;
+      border-radius: 12px;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .feed-stream-title {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .feed-stream-meta {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .feed-stream-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 6px;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .fav-btn {
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(228, 229, 236, 0.9);
+      background: #ffffff;
+      cursor: pointer;
+      transition: all 0.16s ease-out;
+      font-size: 10px;
+      color: #4b5563;
+    }
+
+    .fav-btn.active {
+      background: rgba(255, 122, 26, 0.12);
+      border-color: rgba(255, 122, 26, 0.6);
+      color: var(--primary);
+      box-shadow: 0 10px 22px rgba(255, 122, 26, 0.18);
+    }
+
+    .pulse {
+      animation: pulse 0.4s ease-out;
+    }
+
+    @keyframes pulse {
+      0% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.08);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .dashboard-card {
+      padding: 12px;
+      border-radius: 16px;
+      background: #ffffff;
+      border: 1px solid rgba(228, 229, 236, 0.9);
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.06);
+      display: grid;
+      gap: 6px;
+    }
+
+    .dashboard-value {
+      font-size: 18px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .profile-card {
+      padding: 12px;
+      border-radius: 18px;
+      background: #ffffff;
+      border: 1px solid rgba(228, 229, 236, 0.9);
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.06);
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .profile-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #ffb347, #ff7a1a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 16px;
+      box-shadow: 0 12px 24px rgba(255, 122, 26, 0.4);
+    }
+
+    .profile-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 900px) {
+      .scenario-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .detail-hero {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .merchant-card {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .dashboard-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 900px) {
+      .page-section-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="app-frame">
+      <!-- 顶部导航 -->
+      <header class="navbar">
+        <div class="logo-block">
+          <div class="logo-mark"></div>
+          <div class="logo-text">
+            <span class="logo-text-title">UniFood 澳门</span>
+            <span class="logo-text-sub">大学城 · 吃什么就上这</span>
+          </div>
+          <button class="campus-switch" id="campusSwitch">
+            <span class="campus-dot"></span>
+            <span class="campus-label">大学城</span>
+            <span class="campus-sub">7 所高校</span>
+          </button>
+          <button class="location-widget" id="locationWidget">
+            <span class="location-dot"></span>
+            <span>定位</span>
+          </button>
+        </div>
+
+        <div class="navbar-toggles">
+          <div class="toggle-group" aria-label="语言切换" id="langToggle">
+            <span class="toggle-pill active" data-lang="zh">简体</span>
+            <span class="toggle-pill" data-lang="zh-hk">繁體</span>
+            <span class="toggle-pill" data-lang="en">EN</span>
+          </div>
+
+          <div class="toggle-group" aria-label="币种切换" id="currencyToggle">
+            <span class="toggle-pill active" data-currency="MOP">MOP</span>
+            <span class="toggle-pill" data-currency="CNY">CNY</span>
+            <span class="toggle-pill" data-currency="rate">1 MOP ≈ ¥0.93</span>
+          </div>
+        </div>
+
+        <div class="navbar-center">
+          <div class="search-bar">
+            <div class="search-icon"></div>
+            <input
+              class="search-input"
+              placeholder="搜店名 / 口味 / 价格 / 菜品，如 “奶茶” / “50 以内”"
+            />
+            <div class="search-tags">
+              <span class="search-tag-pill">学生优惠</span>
+              <span class="search-tag-pill">带拼桌</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="navbar-right">
+          <button class="btn-ghost" data-i18n="login">登录</button>
+          <button class="btn-primary" data-i18n="register">注册 / 学生认证</button>
+        </div>
+      </header>
+
+      <div class="page-switcher" aria-label="页面切换">
+        <button class="active" data-page="home-page" data-i18n="home">首页</button>
+        <button data-page="category-page" data-i18n="category">分类筛选</button>
+        <button data-page="merchant-page" data-i18n="merchant">商户详情</button>
+        <button data-page="social-page" data-i18n="social">社交投票</button>
+        <button data-page="feed-page" data-i18n="feed">Feed 流</button>
+        <button data-page="profile-page" data-i18n="profile">我的</button>
+        <button class="btn-muted" data-page="b-end-page" data-i18n="backend">商户后台</button>
+        <button class="btn-ghost" id="authGateBtn">高校认证（仅需 1 次）</button>
+      </div>
+
+      <!-- Page 1：首页 -->
+      <main class="page is-active" id="home-page">
+        <div class="main" id="home-section">
+        <!-- Immersive Hero：半透明手绘地图 + 浮层玻璃卡片 -->
+        <section class="hero">
+          <svg class="hero-map" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="mapFill" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#ffe9d6" />
+                <stop offset="0.55" stop-color="#fff7ee" />
+                <stop offset="1" stop-color="#e9f5ff" />
+              </linearGradient>
+              <linearGradient id="mapStroke" x1="0" y1="1" x2="1" y2="0">
+                <stop offset="0" stop-color="rgba(255,122,26,0.45)" />
+                <stop offset="1" stop-color="rgba(59,130,246,0.35)" />
+              </linearGradient>
+              <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="rgba(15,23,42,0.18)" />
+              </filter>
+            </defs>
+
+            <!-- 手绘感“大学城地图”底形（抽象示意，不代表精确地理） -->
+            <path d="M120,280 C170,165 320,85 470,115 C560,132 620,95 705,110 C835,133 955,240 960,320 C965,430 835,470 700,455 C615,445 560,490 450,480 C310,468 195,420 140,360 C110,325 100,305 120,280 Z"
+                  fill="url(#mapFill)" stroke="url(#mapStroke)" stroke-width="6" filter="url(#softShadow)" />
+
+            <!-- 柔和等距网格/道路 -->
+            <path d="M190,310 C320,265 430,240 560,250 C680,258 780,300 890,350"
+                  fill="none" stroke="rgba(148,163,184,0.55)" stroke-width="10" stroke-linecap="round" />
+            <path d="M210,205 C325,235 420,290 520,335 C650,393 760,410 880,405"
+                  fill="none" stroke="rgba(148,163,184,0.45)" stroke-width="8" stroke-linecap="round" />
+            <path d="M330,150 C410,195 470,235 540,270 C640,320 710,325 785,305"
+                  fill="none" stroke="rgba(148,163,184,0.35)" stroke-width="7" stroke-linecap="round" />
+
+            <!-- 校区节点（等距圆点） -->
+            <g>
+              <circle cx="420" cy="205" r="12" fill="#ff7a1a" stroke="rgba(255,255,255,0.9)" stroke-width="4" />
+              <circle cx="680" cy="300" r="12" fill="#22c55e" stroke="rgba(255,255,255,0.9)" stroke-width="4" />
+              <circle cx="560" cy="160" r="12" fill="#3b82f6" stroke="rgba(255,255,255,0.9)" stroke-width="4" />
+              <circle cx="810" cy="265" r="10" fill="#ffd166" stroke="rgba(255,255,255,0.9)" stroke-width="4" />
+            </g>
+
+            <!-- 浮标注 -->
+            <g font-family="-apple-system,BlinkMacSystemFont,system-ui" font-size="14" font-weight="700" fill="#111827">
+              <rect x="435" y="180" width="150" height="34" rx="16" fill="rgba(255,255,255,0.78)" stroke="rgba(17,24,39,0.10)"/>
+              <text x="452" y="202">澳大 · 热门区</text>
+
+              <rect x="695" y="275" width="168" height="34" rx="16" fill="rgba(255,255,255,0.78)" stroke="rgba(17,24,39,0.10)"/>
+              <text x="712" y="297">理工 · 聚餐街</text>
+
+              <rect x="575" y="135" width="180" height="34" rx="16" fill="rgba(255,255,255,0.78)" stroke="rgba(17,24,39,0.10)"/>
+              <text x="592" y="157">旅院 · 甜品咖啡</text>
+            </g>
+          </svg>
+
+          <div class="hero-content">
+            <div class="hero-left">
+              <div class="hero-kicker">世纪难题终结者 · 3 秒决策</div>
+              <div class="hero-title">
+                <span class="hero-shake-title"><span class="shake-icon">🎯</span><span class="hero-title-em">摇一摇，3 秒决定今天吃啥</span></span><br/>澳门大学城美食地图
+              </div>
+              <div class="hero-desc">
+                解决决策疲劳：先摇一摇秒定，再用「聚餐投票」把纠结交给群聊，最后进店看「菜品红黑榜」。
+              </div>
+              <div class="hero-pills">
+                <button class="hero-pill primary" id="blindBoxBtn">
+                  <span class="btn-ripple" aria-hidden="true"></span>
+                  <span class="btn-shine" aria-hidden="true"></span>
+                  <span class="blind-emoji shake-icon">🎲</span>
+                  世纪难题终结者：摇一摇
+                </button>
+                <button class="hero-pill">🕒 只看当下：步行 10 分钟内</button>
+                <button class="hero-pill">💳 学生卡就是打折卡</button>
+                <button class="hero-pill">🌙 20:00+ 深夜食堂</button>
+              </div>
+            </div>
+
+            <div class="glass-stack">
+              <div class="glass-card">
+                <div class="glass-card-inner">
+                  <div class="glass-title">聚餐不扯皮：选 3 家扔进 WhatsApp</div>
+                  <div class="glass-sub">生成投票卡片 → 群内免登录投票 → 回站内看结果，今天听大家的。</div>
+                  <button class="neo-btn neo-orange" id="voteEntryBtn">
+                    <span class="whatsapp-logo" aria-hidden="true">
+                      <svg viewBox="0 0 32 32">
+                        <path d="M16.04 3C9.39 3 4 8.39 4 15.04c0 2.55.8 4.92 2.16 6.87L5 29l7.27-1.91a12 12 0 0 0 3.77.6c6.65 0 12.04-5.39 12.04-12.04S22.69 3 16.04 3Zm0 21.7c-1.24 0-2.45-.26-3.57-.76l-.26-.12-4.31 1.13 1.15-4.2-.16-.26a8.7 8.7 0 1 1 7.15 4.21Zm4.85-6.52c-.26-.13-1.55-.77-1.79-.86-.24-.09-.41-.13-.58.13-.17.26-.67.86-.82 1.04-.15.17-.31.2-.57.07-1.55-.77-2.56-1.37-3.59-3.11-.27-.46.27-.43.77-1.43.08-.17.04-.31-.02-.43-.06-.12-.58-1.38-.8-1.89-.21-.5-.43-.43-.58-.44-.15 0-.33-.02-.5-.02-.17 0-.43.06-.66.31-.23.26-.86.84-.86 2.05 0 1.2.88 2.36 1 2.52.12.17 1.74 2.66 4.22 3.73 1.56.67 2.17.73 2.95.62.47-.07 1.55-.64 1.77-1.26.22-.62.22-1.15.15-1.26-.06-.11-.24-.18-.5-.31Z" />
+                      </svg>
+                    </span>
+                    发起投票卡片 →
+                  </button>
+                </div>
+              </div>
+              <div class="glass-card">
+                <div class="glass-card-inner">
+                  <div class="glass-title">干饭不孤单：同校区拼桌</div>
+                  <div class="glass-sub">已帮 300+ 同学找到饭搭子，半价吃大餐。</div>
+                  <button class="neo-btn neo-mint" data-target="social-section">去搭子广场 →</button>
+                </div>
+              </div>
+              <div class="glass-card">
+                <div class="glass-card-inner">
+                  <div class="glass-title">认领你的店铺：发个专属优惠</div>
+                  <div class="glass-sub">把全校学生拉进店，后台一键发福利。</div>
+                  <button class="neo-btn neo-yellow" data-target="b-end-section">进入 B 端后台 →</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 非对称内容流：Feed 为主，右侧为轻功能卡片 -->
+        <section class="immersive-grid">
+          <section class="feed-wrapper home-feed-wrapper">
+            <div class="content-header-row" style="margin-bottom:10px;">
+              <h3>同学在吃 · 实时种草</h3>
+              <span>非对称瀑布流 · Student Approved 金标</span>
+            </div>
+
+            <div class="feed-masonry" id="feedMasonry">
+              <div class="feed-grid" id="homeFeedGrid">
+              </div>
+            </div>
+          </section>
+
+          <aside class="side-stack">
+            <div class="side-card">
+              <div class="side-card-title">快速入口</div>
+              <div class="side-card-sub">功能弱化为“轻卡片”，不抢内容主视觉，但关键时刻能一键到位。</div>
+              <div class="side-actions">
+                <button class="neo-btn neo-white" data-target="category-section">去分类筛选</button>
+                <div class="quick-tags">
+                  <button class="quick-tag" data-target="category-section">葡式 / 土生菜</button>
+                  <button class="quick-tag" data-target="category-section">东南亚菜</button>
+                  <button class="quick-tag" data-target="category-section">广东菜</button>
+                  <button class="quick-tag" data-target="category-section">西餐</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="side-card">
+              <div class="side-card-title">地图探索（真实高德地图）</div>
+              <div class="side-card-sub">真实地图保留在首页：用于定位、缩放、点标记看信息，作为“探索模式”。</div>
+              <div class="side-actions">
+                <button class="neo-btn neo-orange" data-target="map-section">打开地图</button>
+                <button class="neo-btn neo-white" data-target="b-end-section">商户认领</button>
+              </div>
+            </div>
+
+            <div class="ad-card" style="margin-top:10px;">
+              <div class="ad-card-header">
+                <div class="ad-card-title">广告位 · 业务价值与冷启动任务</div>
+                <span class="ad-card-chip">地图探索下方 · 与内容流对齐</span>
+              </div>
+              <div class="ad-card-sub">
+                这个位置贴近「地图探索」的即时决策场景，可用于承接活动、功能教育与商户侧拉新，
+                既不打扰内容流，又能在“探索”阶段实现转化。
+              </div>
+              <div class="ad-card-grid">
+                <div class="ad-card-item">
+                  <strong>冷启动流量倾斜</strong>
+                  <span>推广临期特价 / 核心商户学生券，提升早期供给活跃度。</span>
+                </div>
+                <div class="ad-card-item">
+                  <strong>平台功能推广</strong>
+                  <span>聚餐投票器、搭子广场、新用户认证礼包等功能教育。</span>
+                </div>
+                <div class="ad-card-item">
+                  <strong>B 端商户认领</strong>
+                  <span>引导认领与认证，解锁数据看板与学生优惠特权。</span>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </section>
+
+        <!-- 真实地图模块（下移，作为探索） -->
+        <section class="page-section" id="map-section" style="margin-top:12px;">
+          <div class="page-section-header">
+            <div>
+              <div class="page-section-title">地图探索 · 真实高德地图</div>
+              <div class="page-section-sub" style="text-align:left;max-width:none;color:var(--text-muted);font-size:11px;">
+                拖动缩放、点击标记查看信息。后续可把商户坐标、红黑榜热度、临期优惠等叠加为图层。
+              </div>
+            </div>
+            <div class="page-section-sub">用于“探索发现”，不与内容流抢主视觉。</div>
+          </div>
+
+          <div class="map-viewport" style="height:520px;">
+            <div id="amap-container"></div>
+            <div class="map-legend">
+              <div class="map-legend-row">
+                <span class="map-legend-dot" style="background:#22c55e;"></span>
+                <span>营业中</span>
+              </div>
+              <div class="map-legend-row">
+                <span class="map-legend-dot" style="background:#f97316;"></span>
+                <span>学生优惠</span>
+              </div>
+              <div class="map-legend-row">
+                <span class="map-legend-dot" style="background:#6366f1;"></span>
+                <span>可拼桌 / 搭子</span>
+              </div>
+            </div>
+            <div class="map-bottom-strip">
+              <span>
+                已收录 <span class="highlight">128</span> 家商户，
+                <span class="highlight">864</span>
+                道菜品红黑榜
+              </span>
+              <button class="btn-mini">一键切到「菜品视角」</button>
+            </div>
+          </div>
+
+          <div class="filter-row" style="margin-top:12px;">
+            <div class="filter-tags">
+              <button class="filter-tag hot">带拼桌 <span class="badge">搭子热度</span></button>
+              <button class="filter-tag">有临期优惠 <span class="badge">20:00 后</span></button>
+              <button class="filter-tag">只看【推荐】菜</button>
+            </div>
+            <div class="filter-cta" data-target="category-section">去分类筛选页 →</div>
+          </div>
+
+
+          <nav class="bottom-nav" style="margin-top:14px;">
+            <div class="bottom-nav-group">
+              <div class="bottom-nav-item active" data-target="home-section">
+                <span class="icon"></span>
+                <span>首页</span>
+              </div>
+              <div class="bottom-nav-item" data-target="category-section">
+                <span class="icon"></span>
+                <span>分类</span>
+              </div>
+              <div class="bottom-nav-item" data-target="feed-section">
+                <span class="icon"></span>
+                <span>Feed 流</span>
+              </div>
+              <div class="bottom-nav-item" data-target="profile-section">
+                <span class="icon"></span>
+                <span>我的</span>
+              </div>
+            </div>
+            <div class="bottom-nav-cta" data-target="b-end-section">
+              <span class="dot"></span>
+              <span>去 B 端后台 · 商户认领 / 发优惠</span>
+            </div>
+          </nav>
+        </section>
+        </div>
+      </main>
+
+      <!-- Page 2：分类筛选页 -->
+      <section class="page" id="category-page">
+        <section class="page-section" id="category-section">
+        <div class="page-section-header">
+          <div>
+            <div class="page-section-title">分类筛选 · 场景式决策引擎</div>
+            <div class="page-section-sub" style="text-align:left;max-width:none;color:var(--text-muted);font-size:11px;">
+              用户价值：把“场景”当品类，缩短从需求到决策的路径。业务价值：结构化长尾需求，提升到店转化效率。
+            </div>
+          </div>
+          <div class="page-section-sub">
+            数据驱动：综合“距离 × 价格 × 同校热度 × 近期转化”进行排序。
+          </div>
+        </div>
+        <div class="page-section-grid">
+          <div class="page-card bento-lg bento-tall">
+            <div class="page-card-title">顶部悬浮筛选栏（场景金刚区 + LBS）</div>
+            <div class="filter-sticky">
+              <div class="filter-bar">
+                <span class="filter-pill active">一人食速决</span>
+                <span class="filter-pill">宿舍拼贴</span>
+                <span class="filter-pill">社团聚餐</span>
+                <span class="filter-pill">带长辈吃</span>
+                <span class="filter-pill">步行 10 分钟内</span>
+                <span class="filter-pill">本周校友常去</span>
+                <span class="filter-pill">支持 MPay 优惠</span>
+                <span class="filter-pill">营业至凌晨</span>
+              </div>
+              <div class="sort-hint">
+                <strong>实时排序提示</strong>
+                <div class="hint-row"><span>同校热度</span><span>Top 12%</span></div>
+                <div class="hint-row"><span>距离权重</span><span>0.46</span></div>
+                <div class="hint-row"><span>价格敏感</span><span>偏平价</span></div>
+                <div class="hint-row"><span>近期转化</span><span>↑ 8%</span></div>
+                <div class="stepper">
+                  <span class="step">找店 1/3</span>
+                  <span class="step">筛选 2/3</span>
+                  <span class="step">进详情 3/3</span>
+                </div>
+              </div>
+            </div>
+            <div class="scenario-grid" style="margin-top:10px;">
+              <div class="scenario-card">
+                <div class="scenario-title">一人食速决</div>
+                <div class="scenario-meta">匹配 28 家 · 平均 6 分钟到店</div>
+                <div class="scenario-tags">
+                  <span class="scenario-tag">快出餐</span>
+                  <span class="scenario-tag">人均 $30 内</span>
+                </div>
+              </div>
+              <div class="scenario-card">
+                <div class="scenario-title">宿舍拼贴</div>
+                <div class="scenario-meta">支持拼单 · 低配送费</div>
+                <div class="scenario-tags">
+                  <span class="scenario-tag">可外卖</span>
+                  <span class="scenario-tag">学生证 9 折</span>
+                </div>
+              </div>
+              <div class="scenario-card">
+                <div class="scenario-title">社团聚餐</div>
+                <div class="scenario-meta">4–8 人 · 大桌位</div>
+                <div class="scenario-tags">
+                  <span class="scenario-tag">可订位</span>
+                  <span class="scenario-tag">满减券</span>
+                </div>
+              </div>
+              <div class="scenario-card">
+                <div class="scenario-title">带长辈吃</div>
+                <div class="scenario-meta">安静环境 · 口味清淡</div>
+                <div class="scenario-tags">
+                  <span class="scenario-tag">少油少盐</span>
+                  <span class="scenario-tag">停车方便</span>
+                </div>
+              </div>
+              <div class="scenario-card">
+                <div class="scenario-title">期末熬夜救火</div>
+                <div class="scenario-meta">营业至凌晨 · 夜宵刚需</div>
+                <div class="scenario-tags">
+                  <span class="scenario-tag">深夜食堂</span>
+                  <span class="scenario-tag">高热度</span>
+                </div>
+              </div>
+              <div class="scenario-card">
+                <div class="scenario-title">预算极限</div>
+                <div class="scenario-meta">人均 $25 内 · 高性价比</div>
+                <div class="scenario-tags">
+                  <span class="scenario-tag">学生价</span>
+                  <span class="scenario-tag">折扣券</span>
+                </div>
+              </div>
+              <div class="scenario-card">
+                <div class="scenario-title">减脂期救星</div>
+                <div class="scenario-meta">轻食优选 · 热量标注</div>
+                <div class="scenario-tags">
+                  <span class="scenario-tag">低脂</span>
+                  <span class="scenario-tag">低糖</span>
+                </div>
+              </div>
+              <div class="scenario-card">
+                <div class="scenario-title">聚会庆祝</div>
+                <div class="scenario-meta">多人套餐 · 可包间</div>
+                <div class="scenario-tags">
+                  <span class="scenario-tag">可订位</span>
+                  <span class="scenario-tag">生日券</span>
+                </div>
+              </div>
+            </div>
+            <div class="page-card-badge-row" style="margin-top:10px;">
+              <span class="page-mini-badge">用户 → 需求：最短路径</span>
+              <span class="page-mini-badge">增长 → 筛选链路复用</span>
+            </div>
+          </div>
+          <div class="page-card bento-sm">
+            <div class="page-card-title">商户列表（澳门高校样本）</div>
+            <div class="merchant-list">
+              <div class="merchant-card">
+                <div class="merchant-thumb" style="background-image:url('https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg?auto=compress&cs=tinysrgb&w=600')"></div>
+                <div>
+                  <div class="merchant-title">澳门大学 · 后街牛肉面馆</div>
+                  <div class="merchant-sub">步行 6 分钟 · 人均 $<span data-price-mop="28">28</span> · 本周校友常去</div>
+                  <div class="merchant-tags">
+                    <span class="merchant-tag">Student Approved</span>
+                    <span class="merchant-tag">营业至 01:00</span>
+                    <span class="merchant-tag">MPay 优惠</span>
+                  </div>
+                </div>
+                <div class="merchant-cta">
+                  <button class="btn-main" data-target="merchant-section">进详情</button>
+                  <button class="btn-ghost">加入候选</button>
+                </div>
+              </div>
+              <div class="merchant-card">
+                <div class="merchant-thumb" style="background-image:url('https://images.pexels.com/photos/262897/pexels-photo-262897.jpeg?auto=compress&cs=tinysrgb&w=600')"></div>
+                <div>
+                  <div class="merchant-title">澳门科技大学 · 校园烧味</div>
+                  <div class="merchant-sub">步行 8 分钟 · 人均 $<span data-price-mop="42">42</span> · 学生证 9 折</div>
+                  <div class="merchant-tags">
+                    <span class="merchant-tag">社团聚餐</span>
+                    <span class="merchant-tag">可订位</span>
+                  </div>
+                </div>
+                <div class="merchant-cta">
+                  <button class="btn-main" data-target="merchant-section">一键导航</button>
+                  <button class="btn-ghost">收藏备用</button>
+                </div>
+              </div>
+              <div class="merchant-card">
+                <div class="merchant-thumb" style="background-image:url('https://images.pexels.com/photos/323682/pexels-photo-323682.jpeg?auto=compress&cs=tinysrgb&w=600')"></div>
+                <div>
+                  <div class="merchant-title">澳门大学 · 北安园区轻食</div>
+                  <div class="merchant-sub">步行 7 分钟 · 人均 $<span data-price-mop="36">36</span> · 轻食优选</div>
+                  <div class="merchant-tags">
+                    <span class="merchant-tag">减脂期</span>
+                    <span class="merchant-tag">热量标注</span>
+                  </div>
+                </div>
+                <div class="merchant-cta">
+                  <button class="btn-main" data-target="merchant-section">进详情</button>
+                  <button class="btn-ghost">加入候选</button>
+                </div>
+              </div>
+              <div class="merchant-card">
+                <div class="merchant-thumb" style="background-image:url('https://images.pexels.com/photos/70497/pexels-photo-70497.jpeg?auto=compress&cs=tinysrgb&w=600')"></div>
+                <div>
+                  <div class="merchant-title">澳门科技大学 · 咖喱饭小馆</div>
+                  <div class="merchant-sub">步行 9 分钟 · 人均 $<span data-price-mop="29">29</span> · 夜宵刚需</div>
+                  <div class="merchant-tags">
+                    <span class="merchant-tag">深夜食堂</span>
+                    <span class="merchant-tag">高转化</span>
+                  </div>
+                </div>
+                <div class="merchant-cta">
+                  <button class="btn-main" data-target="merchant-section">一键导航</button>
+                  <button class="btn-ghost">收藏备用</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        </section>
+      </section>
+
+      <!-- Page 3：商户详情页 -->
+      <section class="page" id="merchant-page">
+        <section class="page-section" id="merchant-section">
+        <div class="page-section-header">
+          <div>
+            <div class="page-section-title">商户详情 · 信任资产的终极沉淀池</div>
+            <div class="page-section-sub" style="text-align:left;max-width:none;color:var(--text-muted);font-size:11px;">
+              用户价值：打消最后一公里顾虑。业务价值：提升到店 / 下单转化；增长价值：用同校评价建立信任杠杆。
+            </div>
+          </div>
+          <div class="page-section-sub">
+            数据驱动：荣誉标签 + 同校评价可信度 + 近期热度，替代单一评分。
+          </div>
+        </div>
+        <div class="page-section-grid">
+          <div class="page-card bento-lg bento-tall">
+            <div class="page-card-title">头图 + 核心信息看板</div>
+            <div class="detail-hero">
+              <div class="detail-cover" style="background-image:url('https://images.pexels.com/photos/1640773/pexels-photo-1640773.jpeg?auto=compress&cs=tinysrgb&w=900')">
+                <span class="detail-badge">本月澳大学生必吃榜 TOP 3</span>
+              </div>
+              <div class="detail-panel">
+                <div class="detail-title">澳门大学 · 深夜牛肉面馆</div>
+                <div class="detail-row">
+                  <span class="chip">步行 6 分钟</span>
+                  <span class="chip">人均 $<span data-price-mop="32">32</span></span>
+                  <span class="chip">Student Approved</span>
+                  <span class="chip">营业至 01:00</span>
+                </div>
+                <div class="stepper">
+                  <span class="step">找店 1/3</span>
+                  <span class="step">看评价 2/3</span>
+                  <span class="step">领券 3/3</span>
+                </div>
+                <div class="detail-row">
+                  <span class="chip">学生证 9 折</span>
+                  <span class="chip">MPay / 澳门通 / BOC Pay</span>
+                  <span class="chip">微信 / 支付宝</span>
+                  <span class="chip">本校认证 428 条</span>
+                </div>
+                <div class="payment-badges">
+                  <span class="payment-badge">MPay</span>
+                  <span class="payment-badge">澳门通</span>
+                  <span class="payment-badge">BOC Pay</span>
+                  <span class="payment-badge">微信支付</span>
+                  <span class="payment-badge">支付宝</span>
+                </div>
+                <div class="review-tabs">
+                  <span class="review-tab active">力荐 · 152</span>
+                  <span class="review-tab">一般 · 61</span>
+                  <span class="review-tab">避雷 · 9</span>
+                </div>
+                <div class="review-list">
+                  <div class="review-item">【Must Try】番茄牛肉面：汤底浓，学生证 9 折太友好。</div>
+                  <div class="review-item">【Okay】牛筋偏少，但出餐快，赶 due day 可接受。</div>
+                </div>
+              </div>
+            </div>
+            <div class="page-card" style="margin-top:10px;">
+              <div class="page-card-title">必吃菜品卡片</div>
+              <div class="dish-grid">
+                <div class="dish-card">
+                  <div class="dish-thumb" style="background-image:url('https://images.pexels.com/photos/461198/pexels-photo-461198.jpeg?auto=compress&cs=tinysrgb&w=600')"></div>
+                  <div class="dish-body">番茄牛肉面 · $32 · 👍 148</div>
+                </div>
+                <div class="dish-card">
+                  <div class="dish-thumb" style="background-image:url('https://images.pexels.com/photos/1234535/pexels-photo-1234535.jpeg?auto=compress&cs=tinysrgb&w=600')"></div>
+                  <div class="dish-body">酱香牛筋饭 · $36 · 👍 97</div>
+                </div>
+                <div class="dish-card">
+                  <div class="dish-thumb" style="background-image:url('https://images.pexels.com/photos/35629/bing-chinese-food.jpg?auto=compress&cs=tinysrgb&w=600')"></div>
+                  <div class="dish-body">秘制卤蛋 · $8 · 👍 86</div>
+                </div>
+              </div>
+            </div>
+            <div class="page-card" style="margin-top:10px;">
+              <div class="page-card-title">评价卡片瀑布（仅本校认证）</div>
+              <div class="masonry-reviews">
+                <div class="review-card">「必吃」番茄牛肉面，汤浓不腻，夜宵超稳。</div>
+                <div class="review-card">「避雷」某款炸鸡偏干，建议别点。</div>
+                <div class="review-card">「一般」牛筋饭分量 OK，性价比还行。</div>
+                <div class="review-card">「必吃」加辣更香，店员友好。</div>
+                <div class="review-card">「必吃」出餐快到离谱，赶课救命。</div>
+              </div>
+            </div>
+            <div class="sticky-cta" style="margin-top:10px;">
+              <button class="cta-main">一键导航</button>
+              <button class="cta-sub" data-require-auth>抢学生专属优惠券</button>
+              <button class="cta-sub" data-require-auth>加入聚餐候选池</button>
+            </div>
+          </div>
+          <div class="page-card bento-sm">
+            <div class="page-card-title">学生省钱秘籍 + 临期特价</div>
+            <div class="merchant-list">
+              <div class="merchant-card" style="grid-template-columns: 1fr;">
+                <div>
+                  <div class="merchant-title">学生证专属：牛肉面第二碗半价</div>
+                  <div class="merchant-sub">今晚 21:00–23:00 · 限量 30 份</div>
+                  <div class="merchant-tags">
+                    <span class="merchant-tag">临期特价</span>
+                    <span class="merchant-tag">Student Approved</span>
+                  </div>
+                </div>
+                <div class="merchant-cta" style="align-items:flex-start;">
+                  <button class="btn-main">立即领取</button>
+                </div>
+              </div>
+            </div>
+            <div class="page-card-badge-row" style="margin-top:10px;">
+              <span class="page-mini-badge">转化 → 最终决策点</span>
+              <span class="page-mini-badge">增长 → 口碑沉淀</span>
+            </div>
+          </div>
+        </div>
+        </section>
+      </section>
+
+      <!-- Page 4：聚餐投票页 + 美食搭子广场 -->
+      <section class="page" id="social-page">
+        <section class="page-section" id="social-section">
+        <div class="page-section-header">
+          <div>
+            <div class="page-section-title">社交投票 · 关系链无损裂变</div>
+            <div class="page-section-sub" style="text-align:left;max-width:none;color:var(--text-muted);font-size:11px;">
+              用户价值：群体决策零摩擦；增长价值：外部社交链拉新；业务价值：反向导流商户。
+            </div>
+          </div>
+          <div class="page-section-sub">
+            传播路径：选品 → 生成卡片 → WhatsApp 免登录投票 → 结果回流站内。
+          </div>
+        </div>
+        <div class="page-section-grid">
+          <div class="page-card bento-lg bento-tall">
+            <div class="page-card-title">投票器 + 卡片生成（示例）</div>
+            <div class="vote-builder">
+              <div class="vote-card">
+                <div class="vote-row-pill"><span>候选 1：澳大 · 深夜牛肉面馆</span><span>👍 128</span></div>
+                <div class="vote-row-pill"><span>候选 2：理工 · 粤式烧味小馆</span><span>👍 96</span></div>
+                <div class="vote-row-pill"><span>候选 3：旅院 · 手作咖啡</span><span>👍 54</span></div>
+                <div class="vote-row-pill"><span>截止时间</span><span>今晚 18:00</span></div>
+              </div>
+              <div class="share-card">
+                <div style="font-size:12px;font-weight:700;">今晚社团聚餐吃啥？快来投票</div>
+                <div style="font-size:10px;color:#4b5563;">胜出餐厅立减 $30 · 学生券限量 50 张</div>
+                <div class="filter-bar" style="padding:6px;">
+                  <span class="filter-pill active" style="font-size:10px;">生成投票卡片</span>
+                  <span class="filter-pill" style="font-size:10px;">WhatsApp 分享</span>
+                  <span class="filter-pill" style="font-size:10px;">IG Stories 分享</span>
+                </div>
+                <div class="stepper">
+                  <span class="step">选 3 家</span>
+                  <span class="step">设截止</span>
+                  <span class="step">一键分享</span>
+                </div>
+              </div>
+            </div>
+            <div class="page-card-badge-row" style="margin-top:10px;">
+              <span class="page-mini-badge">增长 → K-Factor 提升</span>
+              <span class="page-mini-badge">商业 → 社交导流</span>
+            </div>
+          </div>
+          <div class="page-card bento-sm">
+            <div class="page-card-title">投票结果趋势（实时）</div>
+            <div class="trend-card" data-trend="poll">
+              <div class="trend-row">
+                <div class="trend-label"><span>澳大 · 深夜牛肉面馆</span><span class="trend-value">45%</span></div>
+                <div class="trend-bar"><span style="width:45%"></span></div>
+              </div>
+              <div class="trend-row">
+                <div class="trend-label"><span>理工 · 粤式烧味小馆</span><span class="trend-value">32%</span></div>
+                <div class="trend-bar"><span style="width:32%"></span></div>
+              </div>
+              <div class="trend-row">
+                <div class="trend-label"><span>旅院 · 手作咖啡</span><span class="trend-value">23%</span></div>
+                <div class="trend-bar"><span style="width:23%"></span></div>
+              </div>
+            </div>
+            <ul class="page-list" style="margin-top:8px;">
+              <li>发起人 → 3-5 位同学 → 1 位新用户回流。</li>
+              <li>免登录投票，降低转化门槛。</li>
+              <li>投票结束自动回流：结果页 + 商户详情入口。</li>
+              <li>群内投票记录可二次分享，形成链式扩散。</li>
+            </ul>
+            <div class="page-card-badge-row">
+              <span class="page-mini-badge">腾讯关系链协同</span>
+              <span class="page-mini-badge">增长 → 自传播</span>
+            </div>
+          </div>
+        </div>
+        </section>
+      </section>
+
+      <!-- Page 5：轻内容 Feed 流单独页 -->
+      <section class="page" id="feed-page">
+        <section class="page-section" id="feed-section">
+        <div class="page-section-header">
+          <div>
+            <div class="page-section-title">沉浸式 Feed 流 · 不知道吃啥就刷到“想吃”</div>
+            <div class="page-section-sub" style="text-align:left;max-width:none;color:var(--text-muted);font-size:11px;">
+              目标：解决漫无目的浏览，提升 CTR 与停留时长。逻辑：内容即数据，算法即效率（每次点击/停留都在打标签）。
+            </div>
+          </div>
+          <div class="page-section-sub">
+            增长模型：同校从众心理（同学都在看/吃）+ 个性化标签（偏好辣/平价/深夜）。
+          </div>
+        </div>
+        <div class="page-section-grid">
+          <div class="page-card bento-lg bento-tall">
+            <div class="page-card-title">沉浸式卡片（示例）</div>
+            <div class="feed-stream" style="max-height:360px;overflow:auto;scrollbar-width:thin;">
+              <div class="feed-stream-card" data-action="open-post">
+                <div class="feed-stream-thumb" style="background-image:url('https://images.pexels.com/photos/628776/pexels-photo-628776.jpeg?auto=compress&cs=tinysrgb&w=700')"></div>
+                <div>
+                  <div class="filter-bar" style="padding:6px;gap:6px;">
+                    <span class="filter-pill active" style="font-size:10px;">期末熬夜必吃</span>
+                    <span class="filter-pill" style="font-size:10px;">同学吐血推荐</span>
+                  </div>
+                  <div class="feed-stream-title" style="margin-top:6px;">澳门大学 · 后街烧腊饭：23:30 还在开</div>
+                  <div class="feed-stream-meta">Student Approved · 距你步行 5 分钟 · 人均 <span data-price-mop="45">45</span></div>
+                  <div class="feed-stream-actions">
+                    <span>👍 <span class="like-count">246</span> · 收藏 <span class="fav-count">118</span></span>
+                    <button class="fav-btn" data-fav="118">收藏</button>
+                  </div>
+                </div>
+              </div>
+              <div class="feed-stream-card" data-action="open-post">
+                <div class="feed-stream-thumb" style="background-image:url('https://images.pexels.com/photos/6646367/pexels-photo-6646367.jpeg?auto=compress&cs=tinysrgb&w=700')"></div>
+                <div>
+                  <div class="filter-bar" style="padding:6px;gap:6px;">
+                    <span class="filter-pill active" style="font-size:10px;">减脂期救星</span>
+                    <span class="filter-pill" style="font-size:10px;">轻食优选</span>
+                  </div>
+                  <div class="feed-stream-title" style="margin-top:6px;">澳门科技大学 · 轻食沙拉：热量标注清晰</div>
+                  <div class="feed-stream-meta">Student Approved · 步行 7 分钟 · 人均 <span data-price-mop="38">38</span></div>
+                  <div class="feed-stream-actions">
+                    <span>👍 <span class="like-count">184</span> · 收藏 <span class="fav-count">92</span></span>
+                    <button class="fav-btn" data-fav="92">收藏</button>
+                  </div>
+                </div>
+              </div>
+              <div class="feed-stream-card" data-action="open-post">
+                <div class="feed-stream-thumb" style="background-image:url('https://images.pexels.com/photos/5409010/pexels-photo-5409010.jpeg?auto=compress&cs=tinysrgb&w=700')"></div>
+                <div>
+                  <div class="filter-bar" style="padding:6px;gap:6px;">
+                    <span class="filter-pill active" style="font-size:10px;">深夜食堂</span>
+                    <span class="filter-pill" style="font-size:10px;">热汤救命</span>
+                  </div>
+                  <div class="feed-stream-title" style="margin-top:6px;">澳门大学 · 北安生滚粥：清淡养胃</div>
+                  <div class="feed-stream-meta">Student Approved · 步行 6 分钟 · 人均 <span data-price-mop="28">28</span></div>
+                  <div class="feed-stream-actions">
+                    <span>👍 <span class="like-count">218</span> · 收藏 <span class="fav-count">101</span></span>
+                    <button class="fav-btn" data-fav="101">收藏</button>
+                  </div>
+                </div>
+              </div>
+              <div class="feed-stream-card" data-action="open-post">
+                <div class="feed-stream-thumb" style="background-image:url('https://images.pexels.com/photos/5486897/pexels-photo-5486897.jpeg?auto=compress&cs=tinysrgb&w=700')"></div>
+                <div>
+                  <div class="filter-bar" style="padding:6px;gap:6px;">
+                    <span class="filter-pill active" style="font-size:10px;">学生优惠</span>
+                    <span class="filter-pill" style="font-size:10px;">平价首选</span>
+                  </div>
+                  <div class="feed-stream-title" style="margin-top:6px;">澳门科技大学 · 拉面小馆：加辣更香</div>
+                  <div class="feed-stream-meta">Student Approved · 步行 8 分钟 · 人均 <span data-price-mop="38">38</span></div>
+                  <div class="feed-stream-actions">
+                    <span>👍 <span class="like-count">167</span> · 收藏 <span class="fav-count">74</span></span>
+                    <button class="fav-btn" data-fav="74">收藏</button>
+                  </div>
+                </div>
+              </div>
+              <div class="feed-stream-card" data-action="open-post">
+                <div class="feed-stream-thumb" style="background-image:url('https://images.pexels.com/photos/291528/pexels-photo-291528.jpeg?auto=compress&cs=tinysrgb&w=700')"></div>
+                <div>
+                  <div class="filter-bar" style="padding:6px;gap:6px;">
+                    <span class="filter-pill active" style="font-size:10px;">甜品必点</span>
+                    <span class="filter-pill" style="font-size:10px;">社团聚餐</span>
+                  </div>
+                  <div class="feed-stream-title" style="margin-top:6px;">澳门科技大学 · 芒果班戟：收尾首选</div>
+                  <div class="feed-stream-meta">Student Approved · 步行 5 分钟 · 人均 <span data-price-mop="26">26</span></div>
+                  <div class="feed-stream-actions">
+                    <span>👍 <span class="like-count">190</span> · 收藏 <span class="fav-count">88</span></span>
+                    <button class="fav-btn" data-fav="88">收藏</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="page-card bento-sm">
+            <div class="page-card-title">内容 → 转化链路（算法回路）</div>
+            <ul class="page-list">
+              <li>点击卡片：进入商户详情（最终转化点）。</li>
+              <li>点击收藏：沉淀“想吃”意向，便于二次触达。</li>
+              <li>点击分享：生成群聊卡片，带来新用户回流。</li>
+              <li>数据驱动：CTR / 停留 / 进详情率决定曝光位。</li>
+            </ul>
+          </div>
+        </div>
+        </section>
+      </section>
+
+      <!-- Page 6：B 端商户后台 / 入驻（不显眼入口） -->
+      <section class="page" id="b-end-page">
+        <section class="page-section" id="b-end-section">
+        <div class="page-section-header">
+          <div>
+            <div class="page-section-title">商户后台 · 傻瓜式赋能的 B 端 SaaS</div>
+            <div class="page-section-sub" style="text-align:left;max-width:none;color:var(--text-muted);font-size:11px;">
+              目标：让档口老板也能“看懂效果、快速获客”。商业化：流量倾斜费 / CPS 抽佣具备基础。
+            </div>
+          </div>
+          <div class="page-section-sub">
+            业务价值：用最简单数据证明“能多卖几份饭”，构建稳定供给生态。
+          </div>
+        </div>
+        <div class="page-section-grid">
+          <div class="page-card bento-lg">
+            <div class="page-card-title">ROI 看板（可视化）</div>
+            <div class="dashboard-grid">
+              <div class="dashboard-card">
+                <div>本周曝光</div>
+                <div class="dashboard-value">12,480</div>
+                <div class="page-mini-badge">↑ 18%</div>
+              </div>
+              <div class="dashboard-card">
+                <div>到店引导</div>
+                <div class="dashboard-value">426</div>
+                <div class="page-mini-badge">转化 3.4%</div>
+              </div>
+              <div class="dashboard-card">
+                <div>高峰时段</div>
+                <div class="dashboard-value">21:00–23:00</div>
+                <div class="page-mini-badge">学生夜宵</div>
+              </div>
+            </div>
+            <div class="page-list">
+              <li>行动建议：今晚发布临期特价，优先推送到“深夜食堂”。</li>
+              <li>热门菜品：红榜占比 62% · 收藏转化 7.1%。</li>
+            </div>
+          </div>
+          <div class="page-card">
+            <div class="page-card-title">傻瓜式营销工具箱</div>
+            <div class="merchant-list">
+              <div class="merchant-card" style="grid-template-columns: 1fr;">
+                <div>
+                  <div class="merchant-title">发布临期特价</div>
+                  <div class="merchant-sub">原价 $48 → 现价 $28 · 数量 20</div>
+                </div>
+                <div class="merchant-cta" style="align-items:flex-start;">
+                  <button class="btn-main">一键推送首页</button>
+                  <button class="btn-ghost">预览曝光</button>
+                </div>
+              </div>
+              <div class="merchant-card" style="grid-template-columns: 1fr;">
+                <div>
+                  <div class="merchant-title">设置学生证优惠</div>
+                  <div class="merchant-sub">勾选折扣后自动打 Student Approved</div>
+                </div>
+                <div class="merchant-cta" style="align-items:flex-start;">
+                  <button class="btn-main">立即设置</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        </section>
+      </section>
+
+      <!-- Page 7：个人中心页 -->
+      <section class="page" id="profile-page">
+        <section class="page-section" id="profile-section">
+        <div class="page-section-header">
+          <div>
+            <div class="page-section-title">我的 · 用户数字资产与激励体系</div>
+            <div class="page-section-sub" style="text-align:left;max-width:none;color:var(--text-muted);font-size:11px;">
+              目标：提升转换成本，建立用户忠诚度与社区荣誉感。
+            </div>
+          </div>
+          <div class="page-section-sub">
+            漏斗优化：游客可浏览，评价 / 投票 / 领券时再轻触发认证。
+          </div>
+        </div>
+        <div class="page-section-grid">
+          <div class="page-card bento-lg">
+            <div class="page-card-title">身份认证卡</div>
+            <div class="profile-card">
+              <div class="profile-avatar">UM</div>
+              <div>
+                <div style="font-weight:700;">澳门大学 · 已认证学生</div>
+                <div class="merchant-sub">商学院 · 大三 · 大学城活跃度 Top 12%</div>
+                <div class="profile-badges">
+                  <span class="page-mini-badge">初级干饭人</span>
+                  <span class="page-mini-badge">避雷达人</span>
+                  <span class="page-mini-badge">甜品鉴定师</span>
+                </div>
+              </div>
+            </div>
+            <div class="dashboard-grid" style="margin-top:10px;">
+              <div class="dashboard-card">
+                <div>吃货值</div>
+                <div class="dashboard-value">3,420</div>
+                <div class="page-mini-badge">Lv.5 校园美食家</div>
+              </div>
+              <div class="dashboard-card">
+                <div>已帮同学避雷</div>
+                <div class="dashboard-value">86 次</div>
+                <div class="page-mini-badge">本周 +12</div>
+              </div>
+              <div class="dashboard-card">
+                <div>种草被采纳</div>
+                <div class="dashboard-value">41 次</div>
+                <div class="page-mini-badge">可信度 92%</div>
+              </div>
+            </div>
+          </div>
+          <div class="page-card">
+            <div class="page-card-title">我的工具箱</div>
+            <div class="filter-bar" style="gap:6px;">
+              <span class="filter-pill active">我的收藏</span>
+              <span class="filter-pill">我的投票</span>
+              <span class="filter-pill">我的评价</span>
+              <span class="filter-pill">我的卡券包</span>
+            </div>
+            <div class="merchant-list" style="margin-top:10px;">
+              <div class="merchant-card" style="grid-template-columns: 1fr;">
+                <div>
+                  <div class="merchant-title">学生券 · 深夜牛肉面馆</div>
+                  <div class="merchant-sub">满 $45 减 $10 · 2 天后过期</div>
+                </div>
+                <div class="merchant-cta" style="align-items:flex-start;">
+                  <button class="btn-main">立即使用</button>
+                </div>
+              </div>
+              <div class="merchant-card" style="grid-template-columns: 1fr;">
+                <div>
+                  <div class="merchant-title">收藏夹 · 本周想吃清单</div>
+                  <div class="merchant-sub">已收藏 12 家 · 3 家营业至凌晨</div>
+                </div>
+                <div class="merchant-cta" style="align-items:flex-start;">
+                  <button class="btn-ghost">查看全部</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        </section>
+      </section>
+    </div>
+  </div>
+
+  <!-- 盲盒弹窗 -->
+  <div class="overlay" id="blindBoxOverlay">
+    <div class="dialog">
+      <button class="dialog-close" data-close="blindBoxOverlay">×</button>
+      <div class="dialog-title">今天吃啥 · 随机推荐</div>
+      <div class="dialog-sub">
+        已为你从【当前校区】随机抽取 1 家店 + 3 道红黑榜高分菜品，长按可生成分享卡片。
+      </div>
+      <div class="dialog-content">
+        <div class="restaurant-card" id="blindBoxResult">
+          <!-- JS 填充 -->
+        </div>
+        <div class="dialog-actions">
+          <button class="btn-small-ghost" id="blindBoxReroll">换一批</button>
+          <button class="btn-small-primary">查看商户详情 / 发起拼桌</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 聚餐投票弹窗 -->
+  <div class="overlay" id="voteOverlay">
+    <div class="dialog">
+      <button class="dialog-close" data-close="voteOverlay">×</button>
+      <div class="dialog-title">聚餐投票器 · 一键发群</div>
+      <div class="dialog-sub">
+        选 3 家备选餐厅 · 设时间，自动生成 WhatsApp / IG Stories 投票卡片。
+      </div>
+      <div class="dialog-content">
+        <div class="vote-form">
+          <div class="vote-row">
+            <label>
+              <span>① 澳大 · 牛肉面馆</span>
+              <span class="badge">红榜 · 18 澳</span>
+            </label>
+          </div>
+          <div class="vote-row">
+            <label>
+              <span>② 理工 · 烧烤小馆</span>
+              <span class="badge">适合 4–6 人聚餐</span>
+            </label>
+          </div>
+          <div class="vote-row">
+            <label>
+              <span>③ 旅院 · 手作咖啡</span>
+              <span class="badge">下午茶 / 甜品</span>
+            </label>
+          </div>
+          <div class="vote-footnote">
+            生成的投票链接：群成员可「免登录」投票，截止后你和参与者可回到本网站查看结果。
+          </div>
+        </div>
+        <div class="dialog-actions">
+          <button class="btn-small-ghost">复制投票链接</button>
+          <button class="btn-small-primary">生成 WhatsApp / IG 卡片</button>
+          <button class="btn-small-ghost" data-require-auth>发起投票（需认证）</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 帖子阅读弹窗 -->
+  <div class="overlay" id="postOverlay">
+    <div class="dialog">
+      <button class="dialog-close" data-close="postOverlay">×</button>
+      <div class="dialog-title" id="postTitle">帖子标题</div>
+      <div class="dialog-sub" id="postMeta">澳门大学 · Student Approved · 步行 6 分钟</div>
+      <div class="dialog-content" style="gap:10px;">
+        <div class="restaurant-card" style="align-items:center;">
+          <div class="restaurant-thumb" id="postCover" style="background-image:url('https://images.pexels.com/photos/262897/pexels-photo-262897.jpeg?auto=compress&cs=tinysrgb&w=800')"></div>
+          <div>
+            <div class="restaurant-info-title" id="postStore">澳门大学 · 后街烧腊饭</div>
+            <div class="restaurant-meta" id="postInfo">人均 <span data-price-mop="45">45</span> · 学生证 9 折 · 营业至 01:00</div>
+            <div class="payment-badges">
+              <span class="payment-badge">MPay</span>
+              <span class="payment-badge">澳门通</span>
+              <span class="payment-badge">BOC Pay</span>
+              <span class="payment-badge">微信支付</span>
+              <span class="payment-badge">支付宝</span>
+            </div>
+            <div class="restaurant-tags" id="postTags">
+              <span class="restaurant-tag">期末熬夜必吃</span>
+              <span class="restaurant-tag">Student Approved</span>
+            </div>
+          </div>
+        </div>
+        <div class="dialog-content" style="gap:6px;">
+          <div style="font-size:12px;color:#374151;">真实返图 + 一句话短评：</div>
+          <div style="font-size:11px;color:#6b7280;" id="postText">深夜 23:30 还在开，铁板滋滋作响，考试季的精神支柱。</div>
+          <div class="filter-bar" style="padding:6px;gap:6px;">
+            <span class="filter-pill active" style="font-size:10px;">👍 <span id="postLikes">246</span></span>
+            <span class="filter-pill" style="font-size:10px;">收藏 <span id="postFavs">118</span></span>
+            <span class="filter-pill" style="font-size:10px;">评论 28</span>
+          </div>
+          <div class="stepper">
+            <span class="step">找店 1/3</span>
+            <span class="step">看评价 2/3</span>
+            <span class="step">领券/投票 3/3</span>
+          </div>
+        </div>
+        <div class="dialog-actions">
+          <button class="btn-small-ghost" data-target="merchant-section">进商户详情</button>
+          <button class="btn-small-primary">收藏 / 分享</button>
+          <button class="btn-small-ghost" data-require-auth>发布评价（需认证）</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 高校认证弹窗（平滑漏斗） -->
+  <div class="overlay" id="authOverlay">
+    <div class="dialog">
+      <button class="dialog-close" data-close="authOverlay">×</button>
+      <div class="dialog-title">高校认证 · 仅需 1 次</div>
+      <div class="dialog-sub">游客可浏览。发布评价 / 发起投票 / 领取优惠时触发认证。</div>
+      <div class="dialog-content" style="gap:10px;">
+        <div class="vote-card">
+          <div style="font-weight:700;">方式 1：高校邮箱自动验证</div>
+          <div style="font-size:11px;color:#6b7280;">输入学校邮箱后自动认证，预计 1 分钟内完成。</div>
+          <div class="filter-bar" style="padding:6px;">
+            <span class="filter-pill active" style="font-size:10px;">填写邮箱</span>
+            <span class="filter-pill" style="font-size:10px;">收验证码</span>
+            <span class="filter-pill" style="font-size:10px;">自动通过</span>
+          </div>
+        </div>
+        <div class="vote-card">
+          <div style="font-weight:700;">方式 2：学生证人工审核</div>
+          <div style="font-size:11px;color:#6b7280;">上传学生证照片，24 小时内完成审核。</div>
+          <div class="filter-bar" style="padding:6px;">
+            <span class="filter-pill active" style="font-size:10px;">上传学生证</span>
+            <span class="filter-pill" style="font-size:10px;">人工审核</span>
+            <span class="filter-pill" style="font-size:10px;">完成认证</span>
+          </div>
+        </div>
+        <div class="dialog-actions">
+          <button class="btn-small-ghost">稍后认证</button>
+          <button class="btn-small-primary">立即认证</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 高德地图 JS API（已替换为你的 key） -->
+  <script src="https://webapi.amap.com/maps?v=2.0&key=b1062645ae7a461a9d3c8ffbbe569f28"></script>
+
+  <script>
+    const RATE_MOP_TO_CNY = 0.93;
+    let activeCurrency = "MOP";
+    let activeLang = "zh";
+
+    const translations = {
+      zh: {
+        home: "首页",
+        category: "分类筛选",
+        merchant: "商户详情",
+        social: "社交投票",
+        feed: "Feed 流",
+        profile: "我的",
+        backend: "商户后台",
+        login: "登录",
+        register: "注册 / 学生认证"
+      },
+      "zh-hk": {
+        home: "首頁",
+        category: "分類篩選",
+        merchant: "商戶詳情",
+        social: "社交投票",
+        feed: "Feed 流",
+        profile: "我的",
+        backend: "商戶後台",
+        login: "登入",
+        register: "註冊 / 學生認證"
+      },
+      en: {
+        home: "Home",
+        category: "Category",
+        merchant: "Merchant",
+        social: "Social Vote",
+        feed: "Feed",
+        profile: "Me",
+        backend: "Merchant Admin",
+        login: "Login",
+        register: "Sign up / Student Verify"
+      }
+    };
+
+    function updateCurrency(currency) {
+      activeCurrency = currency;
+      document.querySelectorAll("[data-price-mop]").forEach((el) => {
+        const mop = parseFloat(el.getAttribute("data-price-mop"));
+        if (Number.isNaN(mop)) return;
+        const parent = el.parentElement;
+        if (!parent) return;
+        if (currency === "MOP") {
+          el.textContent = mop.toFixed(0);
+          if (parent.tagName === "SPAN") {
+            parent.innerHTML = parent.innerHTML.replace(/¥/g, "$");
+          }
+        } else {
+          const cny = (mop * RATE_MOP_TO_CNY).toFixed(0);
+          el.textContent = cny;
+          if (parent.tagName === "SPAN") {
+            parent.innerHTML = parent.innerHTML.replace(/\$/g, "¥");
+          }
+        }
+      });
+    }
+
+    function updateLang(lang) {
+      activeLang = lang;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        const value = translations[lang]?.[key];
+        if (value) el.textContent = value;
+      });
+    }
+
+    function initToggles() {
+      document.querySelectorAll("#langToggle .toggle-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          document.querySelectorAll("#langToggle .toggle-pill").forEach((p) => p.classList.remove("active"));
+          pill.classList.add("active");
+          updateLang(pill.getAttribute("data-lang"));
+        });
+      });
+
+      document.querySelectorAll("#currencyToggle .toggle-pill").forEach((pill) => {
+        if (pill.getAttribute("data-currency") === "rate") return;
+        pill.addEventListener("click", () => {
+          document.querySelectorAll("#currencyToggle .toggle-pill").forEach((p) => {
+            if (p.getAttribute("data-currency") !== "rate") p.classList.remove("active");
+          });
+          pill.classList.add("active");
+          updateCurrency(pill.getAttribute("data-currency"));
+        });
+      });
+    }
+
+    // 简单数据示例：盲盒候选店
+    const blindBoxData = [
+      {
+        name: "澳大 · 海岛牛肉面馆",
+        campus: "澳门大学",
+        distance: "步行 7 分钟",
+        price: "人均约 18 澳",
+        pay: "支持 MPay / 澳门通",
+        cover:
+          "https://images.pexels.com/photos/53822/pexels-photo-53822.jpeg?auto=compress&cs=tinysrgb&w=800",
+        tags: ["番茄牛肉面（红榜 4.9）", "招牌卤蛋（红榜 4.8）", "炸鸡块（黑榜 2.9）"]
+      },
+      {
+        name: "理工 · 小巷烧烤铺",
+        campus: "澳门理工",
+        distance: "步行 9 分钟",
+        price: "人均约 55 澳",
+        pay: "支持 BOC Pay / 现金",
+        cover:
+          "https://images.pexels.com/photos/4109992/pexels-photo-4109992.jpeg?auto=compress&cs=tinysrgb&w=800",
+        tags: ["烤鸡软骨（红榜 4.8）", "烤牛舌（红榜 4.6）", "烤玉米（黑榜 2.4）"]
+      },
+      {
+        name: "旅院 · 湖畔咖啡甜品",
+        campus: "旅游学院",
+        distance: "步行 6 分钟",
+        price: "人均约 42 澳",
+        pay: "支持 MPay · 学生 9 折",
+        cover:
+          "https://images.pexels.com/photos/4109994/pexels-photo-4109994.jpeg?auto=compress&cs=tinysrgb&w=800",
+        tags: ["芝士蛋糕（红榜 4.7）", "柚子冷萃（红榜 4.5）", "焦糖布丁（中评 3.5）"]
+      },
+      {
+        name: "雨天加成 · 筷子基猪脚姜",
+        campus: "澳门半岛",
+        distance: "新马路周边 · 随缘出没",
+        price: "人均约 35–55 澳",
+        pay: "现金 / 电子支付视店铺而定",
+        cover:
+          "https://images.pexels.com/photos/6287537/pexels-photo-6287537.jpeg?auto=compress&cs=tinysrgb&w=800",
+        tags: ["酸甜开胃（红榜 4.6）", "下雨天 Buff（心情 +2）", "建议：加一份白饭"]
+      },
+      {
+        name: "新马路 · 隐藏牛杂（巷子里）",
+        campus: "澳门半岛",
+        distance: "巷子口 · 记得开地图",
+        price: "人均约 25–40 澳",
+        pay: "多为现金 / 澳门通",
+        cover:
+          "https://images.pexels.com/photos/8580910/pexels-photo-8580910.jpeg?auto=compress&cs=tinysrgb&w=800",
+        tags: ["牛杂汤底（红榜 4.7）", "位置难找（地图探索必备）", "建议：避开放学高峰"]
+      },
+      {
+        name: "大学城后街 · 滑蛋河粉",
+        campus: "大学城",
+        distance: "步行 10 分钟内",
+        price: "人均约 28–45 澳",
+        pay: "支持 MPay / 现金",
+        cover:
+          "https://images.pexels.com/photos/723198/pexels-photo-723198.jpeg?auto=compress&cs=tinysrgb&w=800",
+        tags: ["清淡不腻（红榜 4.5）", "赶 due day 友好", "加辣更香"]
+      }
+    ];
+
+    // 种子内容：用于冷启动填充「同学在吃」Feed（更强真实感）
+    const seedFeedItems = [
+      {
+        title: "澳门大学 · 荟萃坊黑椒铁板牛柳饭：Due Day 的唯一慰藉",
+        text: "澳大人公认性价比之王，铁板滋滋作响那一下，焦虑就被盖过去了。",
+        tag: "澳门大学 · UM Canteen",
+        highlight: "校园三餐 · 高频刚需",
+        rec: 246,
+        comments: 31,
+        img:
+          "https://images.pexels.com/photos/262897/pexels-photo-262897.jpeg?auto=compress&cs=tinysrgb&w=1200"
+      },
+      {
+        title: "澳门科技大学 · 厨艺天地烧味双拼：叉烧肥而不腻",
+        text: "出示学生证还能额外折扣，属于“吃饱再说”的那种安全牌。",
+        tag: "澳门科技大学 · MUST Food Court",
+        highlight: "学生优惠 · 立减",
+        rec: 198,
+        comments: 19,
+        img:
+          "https://images.pexels.com/photos/2347311/pexels-photo-2347311.jpeg?auto=compress&cs=tinysrgb&w=1200"
+      },
+      {
+        title: "澳门大学 · 北安园区烧味饭：出餐快到离谱",
+        text: "课间 20 分钟也能稳稳解决战斗，适合赶课党。",
+        tag: "澳门大学 · 北安园区",
+        highlight: "校园三餐 · 赶课",
+        rec: 173,
+        comments: 14,
+        img:
+          "https://images.pexels.com/photos/6646367/pexels-photo-6646367.jpeg?auto=compress&cs=tinysrgb&w=1200"
+      },
+      {
+        title: "澳门科技大学 · 学生中心咖啡：期末复习续命",
+        text: "学生认证后 MPay 再减 $3，深夜自习标配。",
+        tag: "澳门科技大学 · 学生中心",
+        highlight: "红榜 Must Try",
+        rec: 312,
+        comments: 44,
+        img:
+          "https://images.pexels.com/photos/7613560/pexels-photo-7613560.jpeg?auto=compress&cs=tinysrgb&w=1200"
+      },
+      {
+        title: "澳门大学 · 后街猪扒包：排队 40 分钟不值",
+        text: "面包硬得像砖头，肉也干柴…典型游客收割机，同学们快逃。",
+        tag: "澳门大学 · 后街",
+        highlight: "黑榜 Avoid",
+        rec: 521,
+        comments: 86,
+        img:
+          "https://images.pexels.com/photos/4552178/pexels-photo-4552178.jpeg?auto=compress&cs=tinysrgb&w=1200"
+      },
+      {
+        title: "澳门大学 · 北安园区烘焙店：21:00 欧包 5 折",
+        text: "最后 3 个蛋挞，每次都像抽盲盒一样刺激。建议先收藏再冲。",
+        tag: "澳门大学 · 北安",
+        highlight: "临期特价 Flash Sale",
+        rec: 404,
+        comments: 52,
+        img:
+          "https://images.pexels.com/photos/2067396/pexels-photo-2067396.jpeg?auto=compress&cs=tinysrgb&w=1200"
+      },
+      {
+        title: "澳门科技大学 · 迎新季奶茶买一送一（到周五）",
+        text: "出示澳门学生证即可，建议和室友一起去刚好两杯。",
+        tag: "澳门科技大学 · 校园商街",
+        highlight: "学生优惠 · 高转化",
+        rec: 289,
+        comments: 27,
+        img:
+          "https://images.pexels.com/photos/302899/pexels-photo-302899.jpeg?auto=compress&cs=tinysrgb&w=1200"
+      },
+      {
+        title: "【求 2 个拼桌搭子】澳门科技大学火锅局：今晚 7 点",
+        text: "澳科大研一发起：性格开朗、不浪费粮食，AA。已 1 人报名，还缺 1 人。",
+        tag: "搭子广场 · MUST",
+        highlight: "约饭搭子 · 社交驱动",
+        rec: 137,
+        comments: 9,
+        img:
+          "https://images.pexels.com/photos/4393021/pexels-photo-4393021.jpeg?auto=compress&cs=tinysrgb&w=1200"
+      },
+      {
+        title: "澳门大学 · 夜宵生滚粥：深夜胃部安慰剂",
+        text: "深夜 1 点还开，清淡养胃，考试季必备。",
+        tag: "澳门大学 · 后街",
+        highlight: "深夜食堂",
+        rec: 218,
+        comments: 22,
+        img:
+          "https://images.pexels.com/photos/1110137/pexels-photo-1110137.jpeg?auto=compress&cs=tinysrgb&w=1200"
+      },
+      {
+        title: "澳门科技大学 · 日式拉面：加辣更香",
+        text: "小份也管饱，学生证折扣后 $38。",
+        tag: "澳门科技大学 · 商街",
+        highlight: "平价首选",
+        rec: 167,
+        comments: 15,
+        img:
+          "https://images.pexels.com/photos/923154/pexels-photo-923154.jpeg?auto=compress&cs=tinysrgb&w=1200"
+      },
+      {
+        title: "澳门大学 · 轻食沙拉：减脂期救星",
+        text: "热量标注清晰，搭配鸡胸和藜麦。",
+        tag: "澳门大学 · 北安",
+        highlight: "减脂期",
+        rec: 142,
+        comments: 11,
+        img:
+          "https://images.pexels.com/photos/1640772/pexels-photo-1640772.jpeg?auto=compress&cs=tinysrgb&w=1200"
+      },
+      {
+        title: "澳门科技大学 · 校门口甜品：芒果班戟",
+        text: "出品稳定，社团聚餐后必点甜品。",
+        tag: "澳门科技大学 · 校门口",
+        highlight: "甜品必点",
+        rec: 190,
+        comments: 18,
+        img:
+          "https://images.pexels.com/photos/3026810/pexels-photo-3026810.jpeg?auto=compress&cs=tinysrgb&w=1200"
+      }
+    ];
+
+    function renderSeedFeed() {
+      const grid = document.querySelector(".feed-grid");
+      if (!grid) return;
+
+      const html = seedFeedItems
+        .map((item, idx) => {
+          const sizeClass = idx % 3 === 0 ? "size-md" : idx % 3 === 1 ? "size-sm" : "size-md";
+          const approved = item.highlight && (item.highlight.includes("红榜") || item.highlight.includes("学生优惠") || item.highlight.includes("临期") || item.highlight.includes("深夜"));
+
+          return `
+            <article class="feed-card ${sizeClass}" data-action="open-post">
+              <div class="feed-image" style="background-image:url('${item.img}')">
+                ${approved ? '<div class="student-approved hot">澳大超火 · 已翻牌 1w+ 次</div>' : ""}
+                <div class="feed-tag">${item.tag}</div>
+              </div>
+              <div class="feed-body">
+                <div class="feed-title">${item.title}</div>
+                <div class="feed-text">${item.text}</div>
+                <div class="feed-meta">
+                  <div class="feed-actions">
+                    <span class="badge"><span class="dot"></span> 推荐 ${item.rec}</span>
+                    <span>评论 ${item.comments}</span>
+                  </div>
+                  <span class="highlight">${item.highlight || "点进店铺 · 查看详情"}</span>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      grid.insertAdjacentHTML("beforeend", html);
+    }
+
+    function startHomeFeedAutoScroll() {
+      const masonry = document.getElementById("feedMasonry");
+      if (!masonry) return;
+
+      let rafId = null;
+      let paused = false;
+      let direction = 1;
+
+      const step = () => {
+        if (!paused) {
+          masonry.scrollTop += 0.35 * direction;
+          const maxScroll = masonry.scrollHeight - masonry.clientHeight - 2;
+          if (masonry.scrollTop >= maxScroll) {
+            direction = -1;
+          } else if (masonry.scrollTop <= 0) {
+            direction = 1;
+          }
+        }
+        rafId = requestAnimationFrame(step);
+      };
+
+      masonry.addEventListener("mouseenter", () => {
+        paused = true;
+      });
+
+      masonry.addEventListener("mouseleave", () => {
+        paused = false;
+      });
+
+      step();
+    }
+
+    function startFeedPageAutoScroll() {
+      const container = document.querySelector("#feed-section .feed-stream");
+      if (!container) return;
+
+      let rafId = null;
+      let paused = false;
+      let direction = 1;
+
+      const step = () => {
+        if (!paused) {
+          container.scrollTop += 0.3 * direction;
+          const maxScroll = container.scrollHeight - container.clientHeight - 2;
+          if (container.scrollTop >= maxScroll) {
+            direction = -1;
+          } else if (container.scrollTop <= 0) {
+            direction = 1;
+          }
+        }
+        rafId = requestAnimationFrame(step);
+      };
+
+      container.addEventListener("mouseenter", () => {
+        paused = true;
+      });
+
+      container.addEventListener("mouseleave", () => {
+        paused = false;
+      });
+
+      step();
+    }
+
+    function randomBlindBox() {
+      const item = blindBoxData[Math.floor(Math.random() * blindBoxData.length)];
+      const container = document.getElementById("blindBoxResult");
+      container.innerHTML = `
+        <div class="restaurant-thumb" style="background-image:url('${item.cover}')"></div>
+        <div>
+          <div class="restaurant-info-title">${item.name}</div>
+          <div class="restaurant-meta">${item.campus} · ${item.distance} · ${item.price}</div>
+          <div class="restaurant-meta">${item.pay}</div>
+          <div class="restaurant-tags">
+            ${item.tags
+              .map((tag) => `<span class="restaurant-tag">${tag}</span>`)
+              .join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function openOverlay(id) {
+      document.getElementById(id).classList.add("active");
+    }
+
+    function closeOverlay(id) {
+      document.getElementById(id).classList.remove("active");
+    }
+
+    document.getElementById("blindBoxBtn").addEventListener("click", () => {
+      randomBlindBox();
+      openOverlay("blindBoxOverlay");
+    });
+
+    document
+      .getElementById("blindBoxReroll")
+      .addEventListener("click", randomBlindBox);
+
+    document.getElementById("voteEntryBtn").addEventListener("click", () => {
+      openOverlay("voteOverlay");
+    });
+
+    // 通用关闭
+    document.querySelectorAll(".dialog-close").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-close");
+        closeOverlay(id);
+      });
+    });
+
+    // 点击遮罩关闭
+    document.querySelectorAll(".overlay").forEach((ov) => {
+      ov.addEventListener("click", (e) => {
+        if (e.target === ov) {
+          ov.classList.remove("active");
+        }
+      });
+    });
+
+    // 简单提示：后续这些入口对应你题目中的详细页面和流程
+    document.querySelectorAll(".category-item, .filter-cta").forEach((el) => {
+      el.addEventListener("click", () => {
+        const target = el.getAttribute("data-target");
+        if (target) {
+          const tEl = document.getElementById(target);
+          if (tEl) {
+            tEl.scrollIntoView({ behavior: "smooth", block: "start" });
+            return;
+          }
+        }
+        alert("这里可以跳转到：分类筛选页 / 商户详情页（含菜品红黑榜 & 拼桌留言板）等功能页。");
+      });
+    });
+
+    // 认证入口
+    const authGateBtn = document.getElementById("authGateBtn");
+    if (authGateBtn) {
+      authGateBtn.addEventListener("click", () => openOverlay("authOverlay"));
+    }
+
+    document.querySelectorAll("[data-require-auth]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        openOverlay("authOverlay");
+      });
+    });
+
+    // 筛选与收藏交互（示意）
+    document.querySelectorAll(".filter-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        pill.classList.toggle("active");
+        pill.classList.add("pulse");
+        setTimeout(() => pill.classList.remove("pulse"), 350);
+      });
+    });
+
+    document.querySelectorAll(".vote-row-pill").forEach((row) => {
+      row.addEventListener("click", () => {
+        const countEl = row.querySelector("span:last-child");
+        if (!countEl) return;
+        const current = parseInt(countEl.textContent.replace(/\D/g, ""), 10) || 0;
+        const next = current + 1;
+        countEl.textContent = `👍 ${next}`;
+        row.classList.add("pulse");
+        setTimeout(() => row.classList.remove("pulse"), 350);
+
+        const trend = document.querySelector(".trend-card[data-trend='poll']");
+        if (!trend) return;
+        const rows = Array.from(trend.querySelectorAll(".trend-row"));
+        if (rows.length === 0) return;
+        const values = rows.map((r) => parseInt(r.querySelector(".trend-value")?.textContent.replace(/\D/g, ""), 10) || 0);
+        values[0] = values[0] + 1;
+        const total = values.reduce((a, b) => a + b, 0) || 1;
+        rows.forEach((r, idx) => {
+          const pct = Math.round((values[idx] / total) * 100);
+          r.querySelector(".trend-value").textContent = `${pct}%`;
+          r.querySelector(".trend-bar span").style.width = `${pct}%`;
+        });
+      });
+    });
+
+    document.querySelectorAll(".fav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const card = btn.closest(".feed-stream-card");
+        if (!card) return;
+        const countEl = card.querySelector(".fav-count");
+        const likeEl = card.querySelector(".like-count");
+        const base = parseInt(btn.getAttribute("data-fav"), 10) || 0;
+        const current = countEl ? parseInt(countEl.textContent, 10) || base : base;
+        const isActive = btn.classList.toggle("active");
+        const next = isActive ? current + 1 : Math.max(base, current - 1);
+        if (countEl) countEl.textContent = next;
+        if (likeEl && isActive) {
+          const like = parseInt(likeEl.textContent, 10) || 0;
+          likeEl.textContent = like + 1;
+        }
+        btn.textContent = isActive ? "已收藏" : "收藏";
+        btn.classList.add("pulse");
+        setTimeout(() => btn.classList.remove("pulse"), 350);
+      });
+    });
+
+    // 打开帖子阅读（示意）
+    function openPostOverlay(title, text, img, meta, store, info, likes, favs) {
+      const overlay = document.getElementById("postOverlay");
+      if (!overlay) return;
+      document.getElementById("postTitle").textContent = title || "同学在吃";
+      document.getElementById("postText").textContent = text || "真实返图内容";
+      document.getElementById("postCover").style.backgroundImage = `url('${img}')`;
+      document.getElementById("postMeta").textContent = meta || "澳门大学 · Student Approved";
+      document.getElementById("postStore").textContent = store || "澳门大学 · 后街烧腊饭";
+      document.getElementById("postInfo").innerHTML = info || "人均 <span data-price-mop=\"45\">45</span> · 学生证 9 折 · 营业至 01:00";
+      document.getElementById("postLikes").textContent = likes || "246";
+      document.getElementById("postFavs").textContent = favs || "118";
+      openOverlay("postOverlay");
+    }
+
+    document.querySelectorAll('[data-action="open-post"]').forEach((card) => {
+      card.addEventListener("click", () => {
+        const title = card.querySelector(".feed-title, .feed-stream-title")?.textContent;
+        const text = card.querySelector(".feed-text")?.textContent || "真实返图 + 一句话短评";
+        const img = card.querySelector(".feed-image")?.style.backgroundImage?.replace(/url\(['"]?|['"]?\)/g, "") ||
+          card.querySelector(".feed-stream-thumb")?.style.backgroundImage?.replace(/url\(['"]?|['"]?\)/g, "");
+        const likes = card.querySelector(".like-count")?.textContent || "246";
+        const favs = card.querySelector(".fav-count")?.textContent || "118";
+        openPostOverlay(title, text, img, "澳门大学 · Student Approved · 步行 6 分钟", "澳门大学 · 后街烧腊饭", "人均 <span data-price-mop=\"45\">45</span> · 学生证 9 折 · 营业至 01:00", likes, favs);
+      });
+    });
+
+    // 初始化高德地图（澳门大学城附近）
+    function initAmap() {
+      if (!window.AMap) return;
+      const container = document.getElementById("amap-container");
+      if (!container) return;
+
+      const map = new AMap.Map("amap-container", {
+        zoom: 14,
+        center: [113.55028, 22.19972], // 澳门大致坐标，可根据需要微调至大学城
+        viewMode: "2D",
+        mapStyle: "amap://styles/whitesmoke"
+      });
+
+      // 示例：七所高校 / 大学城锚点
+      const campuses = [
+        {
+          name: "澳门大学",
+          pos: [113.546, 22.115],
+          desc: "澳大 · 学生最爱牛肉面"
+        },
+        {
+          name: "澳门理工大学",
+          pos: [113.552, 22.189],
+          desc: "理工 · 聚餐 KTV 一条街"
+        },
+        {
+          name: "旅游学院",
+          pos: [113.554, 22.186],
+          desc: "旅院 · 甜品咖啡扎堆"
+        },
+        {
+          name: "澳门科技大学",
+          pos: [113.566, 22.159],
+          desc: "科大 · 科研楼旁的便当店"
+        },
+        {
+          name: "澳门城市大学",
+          pos: [113.545, 22.193],
+          desc: "城大 · 24 小时咖啡馆"
+        },
+        {
+          name: "澳门管理学院",
+          pos: [113.565, 22.186],
+          desc: "管院 · 午间快餐高频"
+        },
+        {
+          name: "镜湖护理学院",
+          pos: [113.550, 22.198],
+          desc: "镜湖 · 清淡健康餐"
+        }
+      ];
+
+      campuses.forEach((c) => {
+        const marker = new AMap.Marker({
+          position: c.pos,
+          title: c.name
+        });
+        marker.setMap(map);
+
+        const info = new AMap.InfoWindow({
+          content: `<div style="font-size:12px;"><strong>${c.name}</strong><br/>${c.desc}</div>`,
+          offset: new AMap.Pixel(0, -24)
+        });
+
+        marker.on("click", () => {
+          info.open(map, c.pos);
+        });
+      });
+    }
+
+    if (document.readyState === "complete") {
+      initAmap();
+      renderSeedFeed();
+      startHomeFeedAutoScroll();
+      startFeedPageAutoScroll();
+      initToggles();
+      updateLang(activeLang);
+      updateCurrency(activeCurrency);
+    } else {
+      window.addEventListener("load", () => {
+        initAmap();
+        renderSeedFeed();
+        startHomeFeedAutoScroll();
+        startFeedPageAutoScroll();
+        initToggles();
+        updateLang(activeLang);
+        updateCurrency(activeCurrency);
+      });
+    }
+
+    // 底部导航：切换页面 + 定位分节
+    const navItems = document.querySelectorAll(".bottom-nav-item");
+
+    function setActiveNav(targetId) {
+      navItems.forEach((item) => {
+        const t = item.getAttribute("data-target");
+        if (t === targetId) {
+          item.classList.add("active");
+        } else {
+          item.classList.remove("active");
+        }
+      });
+    }
+
+    function switchPage(pageId) {
+      const pages = document.querySelectorAll(".page");
+      pages.forEach((page) => {
+        page.classList.remove("is-active");
+      });
+      const active = document.getElementById(pageId);
+      if (active) {
+        active.classList.add("is-active");
+      }
+
+      document.querySelectorAll(".page-switcher button").forEach((btn) => {
+        const isActive = btn.getAttribute("data-page") === pageId;
+        btn.classList.toggle("active", isActive);
+      });
+    }
+
+    document.querySelectorAll(".page-switcher button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetPage = btn.getAttribute("data-page");
+        if (targetPage) {
+          switchPage(targetPage);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      });
+    });
+
+    navItems.forEach((item) => {
+      const targetId = item.getAttribute("data-target");
+      if (!targetId) return;
+      item.addEventListener("click", () => {
+        const el = document.getElementById(targetId);
+        if (el) {
+          setActiveNav(targetId);
+          const page = el.closest(".page");
+          if (page) {
+            switchPage(page.id);
+          }
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+
+    // 其他带 data-target 的按钮也支持切换页面 + 滚动
+    document.querySelectorAll("[data-target]").forEach((btn) => {
+      if (btn.classList.contains("bottom-nav-item")) return;
+      if (btn.classList.contains("bottom-nav-cta")) return;
+      btn.addEventListener("click", () => {
+        const targetId = btn.getAttribute("data-target");
+        const el = targetId ? document.getElementById(targetId) : null;
+        if (el) {
+          const page = el.closest(".page");
+          if (page) {
+            switchPage(page.id);
+          }
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+
+    // B 端 CTA：切换页面
+    document
+      .querySelectorAll(".bottom-nav-cta[data-target]")
+      .forEach((cta) => {
+        const targetId = cta.getAttribute("data-target");
+        cta.addEventListener("click", () => {
+          const el = document.getElementById(targetId);
+          if (el) {
+            setActiveNav(null);
+            const page = el.closest(".page");
+            if (page) {
+              switchPage(page.id);
+            }
+            el.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        });
+      });
+
+    // 顶部定位小组件示例交互
+    const locationWidget = document.getElementById("locationWidget");
+    if (locationWidget) {
+      locationWidget.addEventListener("click", () => {
+        alert("定位：已切换到“当前定位/手动选择校区”模式（示意交互）。");
+      });
+    }
+  </script>
+</body>
+</html>
